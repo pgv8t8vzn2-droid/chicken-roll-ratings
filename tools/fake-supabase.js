@@ -32,12 +32,13 @@ function createClient(url,key){
       if(q.up){const o=q.up;
         if(!me())return{error:{message:"new row violates row-level security policy",code:"42501"}};
         const admin=d.admins.includes(me());
-        if(t==="docs"){if(o.uid!==me()&&!admin)return{error:{message:"new row violates row-level security policy",code:"42501"}};
+        if(t==="docs"){if(!["rolls","chat","comments","votes","challenges","friends","reports"].includes(o.coll))return{error:{message:"check constraint",code:"23514"}};if(o.uid!==me()&&!admin)return{error:{message:"new row violates row-level security policy",code:"42501"}};
           if(JSON.stringify(o.items).length>=262144)return{error:{message:"check constraint",code:"23514"}};
           d.docs[o.coll+"|"+o.uid]={coll:o.coll,uid:o.uid,items:o.items};put(d);
-          setTimeout(()=>chans.filter(c=>c.coll===o.coll).forEach(c=>c.fn({eventType:"UPDATE",new:{...o}})),20);return{error:null}}
+          if(o.coll!=="reports")setTimeout(()=>chans.filter(c=>c.coll===o.coll).forEach(c=>c.fn({eventType:"UPDATE",new:{...o}})),20);return{error:null}}
         if(t==="profiles"){if(o.id!==me())return{error:{message:"new row violates row-level security policy",code:"42501"}};d.profiles[o.id]={id:o.id,name:o.name};put(d);return{error:null}}}
       let rows=t==="docs"?Object.values(d.docs):t==="profiles"?Object.values(d.profiles):[];
+      if(t==="docs")rows=rows.filter(r=>r.coll!=="reports"||r.uid===me()||d.admins.includes(me()));
       rows=rows.filter(r=>q.f.every(f=>f(r)));if(q.r)rows=rows.slice(q.r[0],q.r[1]+1);
       if(q.single)return{data:rows[0]||null,error:null};return{data:rows.map(r=>JSON.parse(JSON.stringify(r))),error:null}}
     return b}

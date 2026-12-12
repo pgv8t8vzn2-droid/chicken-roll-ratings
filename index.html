@@ -348,6 +348,12 @@ a.who-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;te
 .store .meter i.warn{background:var(--crust)}.store .meter i.full{background:var(--tom)}
 .store .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
 .store .row b{font-variant-numeric:tabular-nums}
+.reports .rpl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.reports .rpl li{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.reports .rpl p{margin:4px 0 8px;overflow-wrap:anywhere}
+.reports .rpl .btns{display:flex;flex-wrap:wrap;gap:8px}
+.reports .rpl .btns button{min-height:36px;padding:6px 14px;font-size:14px}
+button.x.rep[disabled]{text-decoration:none;opacity:.7;cursor:default}
 .store .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-top:14px}
 .store .counts div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--soft)}
 .store .counts b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -464,6 +470,7 @@ a.who-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;te
     <div class="stats" id="pstats"></div>
   </section>
   <section class="card" id="pfriends" hidden></section>
+  <section class="card reports" id="preports" hidden></section>
   <section class="card store" id="pstore" hidden></section>
   <section class="card yir" id="pyear" hidden></section>
   <section class="card" id="ptaste" hidden></section>
@@ -673,7 +680,7 @@ function itemHTML(x,rank){
     ${typeof x.maker==="string"&&x.maker?`<div class="meta">Made by ${esc(x.maker)}</div>`:""}
     ${x.notes?`<div class="note">“${esc(x.notes)}”</div>`:""}
     ${typeof x.photo==="string"&&/^[0-9a-f]{32}$/.test(x.photo)?`<a class="shot" href="${PHOTO}${x.photo}" target="_blank" rel="noopener"><img src="${PHOTO}${x.photo}" alt="Photo of the roll from ${esc(x.shop)}" loading="lazy"></a>`:""}
-    <div class="links"><a class="gm" href="${esc(gq(x.shop,[x.street,townFor(x)].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">Open in Google Maps ↗</a>${(!state.db||x.by===state.me)?`<button class="x" data-edit="${esc(x.id)}" type="button">Edit</button><button class="x" data-card="${esc(x.id)}" type="button">Roll card</button>`:""}${mine?`<button class="x" data-del="${esc(x.id)}" type="button">Remove</button>`:""}</div></div>
+    <div class="links"><a class="gm" href="${esc(gq(x.shop,[x.street,townFor(x)].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">Open in Google Maps ↗</a>${(!state.db||x.by===state.me)?`<button class="x" data-edit="${esc(x.id)}" type="button">Edit</button><button class="x" data-card="${esc(x.id)}" type="button">Roll card</button>`:""}${mine?`<button class="x" data-del="${esc(x.id)}" type="button">Remove</button>`:""}${repBtn("rolls",x)}</div></div>
     <div class="sc">${avg(x.scores).toFixed(1)}<small>/10</small></div></li>`}
 
 document.addEventListener("click",async e=>{
@@ -1039,7 +1046,7 @@ function renderProfile(){const other=state.db&&state.viewUid&&state.viewUid!==st
   const towns=new Set(mine.map(x=>x.sub||(typeof x.lat==="number"?townFor(x):"")).filter(Boolean));
   const st=[[mine.length,"Rolls rated"],[mine.length?(mine.reduce((a,x)=>a+avg(x.scores),0)/mine.length).toFixed(1):"–",other?"Average score they give":"Average score you give"],[best?best.shop:"–",other?"Their top roll":"Your top roll"],[towns.size,"Towns visited"]];
   $("pstats").innerHTML=st.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
-  renderFriendButton(other);renderFriends(!other);renderPassport(mine,other||state.me);if(!other)renderActivity();renderTaste(other);renderYear(other?null:mine);renderStorage(!other);
+  renderFriendButton(other);renderFriends(!other);renderPassport(mine,other||state.me);if(!other)renderActivity();renderTaste(other);renderYear(other?null:mine);renderReports(!other);renderStorage(!other);
   $("plist").innerHTML=mine.length?mine.map(x=>itemHTML(x,"")).join(""):other?`<li class="empty"><b>No reviews yet</b></li>`:`<li class="empty"><b>Nothing here yet</b><a href="#review">Rate your first roll</a> and it'll show up here.</li>`}
 
 // Community chat
@@ -1054,7 +1061,7 @@ function renderFeed(){if(!$("v-chat").hidden)renderCommunity();
       return `<li class="rv"><div class="mini">${o?rollSVG(o,110,62):""}</div><div class="t"><b>${esc(r.shop)}</b>${whoLink(r.by,who==="you"?"You":who)} rated it · ${esc(ago(r.at))}${r.notes?`<br>“${esc(r.notes)}”`:""}</div><div class="sc">${avg(r.scores).toFixed(1)}</div></li>`}
     const me=m.by&&m.by===state.me,who=me?"You":(state.names[m.by]||"Someone");
     const del=me||state.isOwner?` <button type="button" class="x" data-mdel="${esc(m.id)}" data-by="${esc(m.by)}">Delete</button>`:"";
-    return `<li class="bub${me?" me":""}"><div class="by">${whoLink(m.by,who)} · ${esc(ago(m.at))}${del}</div><p>${esc(m.text)}</p></li>`}).join("");
+    return `<li class="bub${me?" me":""}"><div class="by">${whoLink(m.by,who)} · ${esc(ago(m.at))}${del}${repBtn("chat",m)}</div><p>${esc(m.text)}</p></li>`}).join("");
   if(atBottom||!state.chatReady)f.scrollTop=f.scrollHeight}
 $("feed").addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-mdel]");if(!b)return;
   if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}
@@ -1091,7 +1098,7 @@ function renderSwipe(){
   const info=[o?orderText(o):"",cur.notes?`“${cur.notes}”`:""].filter(Boolean);
   const cs=state.comments.filter(c=>c.roll===cur.id).sort((a,b)=>a.at-b.at);
   $("clist").innerHTML=(info.length?`<li style="background:none;border:0;padding:0" class="sinfo">${info.map(esc).join("<br>")}</li>`:"")+
-    (cs.length?cs.map(c=>{const me=c.by&&c.by===state.me;return `<li><div class="by">${esc(me?"You":state.names[c.by]||"Someone")} · ${esc(ago(c.at))}${me||state.isOwner?` <button type="button" class="x" data-cdel="${esc(c.id)}" data-by="${esc(c.by)}">Delete</button>`:""}</div><p>${esc(c.text)}</p></li>`}).join(""):`<li class="meta" style="background:none;border:0;padding:0">No comments yet. Say something.</li>`);
+    (cs.length?cs.map(c=>{const me=c.by&&c.by===state.me;return `<li><div class="by">${esc(me?"You":state.names[c.by]||"Someone")} · ${esc(ago(c.at))}${me||state.isOwner?` <button type="button" class="x" data-cdel="${esc(c.id)}" data-by="${esc(c.by)}">Delete</button>`:""}${repBtn("comments",c)}</div><p>${esc(c.text)}</p></li>`}).join(""):`<li class="meta" style="background:none;border:0;padding:0">No comments yet. Say something.</li>`);
   $("cmform").dataset.roll=cur.id;
   wireCard($("top"),cur);
 }
@@ -1123,7 +1130,7 @@ $("clist").addEventListener("click",async e=>{const id=e.target.dataset&&e.targe
 
 // Each person's posts live in one document per collection, at <collection>/<their id>.
 // The access rules let people change only their own document; the owner can tidy any.
-state.raw={rolls:{},chat:{},comments:{},votes:{},challenges:{},friends:{}};state.fr=[];state.challenges=[];state.isOwner=false;
+state.raw={rolls:{},chat:{},comments:{},votes:{},challenges:{},friends:{},reports:{}};state.reports=[];state.fr=[];state.challenges=[];state.isOwner=false;
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const chains={};
 function editDoc(coll,fn,uid){uid=uid||state.me;if(!state.db||!uid)return Promise.reject({code:"no_user"});
@@ -1245,7 +1252,7 @@ function seenSet(k,v){try{const o=JSON.parse(localStorage.getItem(seenKey())||"{
 function updateBadges(){if(!state.db||!state.me)return;
   let sc=seenGet("chat"),sp=seenGet("profile");const now=Date.now();if(sc==null){seenSet("chat",now);sc=now}if(sp==null){seenSet("profile",now);sp=now}
   const chatN=$("v-chat").hidden?state.chat.filter(m=>m.by!==state.me&&m.at>sc).length+state.rolls.filter(x=>x.by!==state.me&&(x.at||0)>sc).length+state.challenges.filter(c=>c.to===state.me&&c.at>sc).length:0;
-  const profN=$("v-profile").hidden?activity().filter(e=>e.at>sp).length+frRequests().filter(r=>r.at>sp).length:0;
+  const profN=$("v-profile").hidden?activity().filter(e=>e.at>sp).length+frRequests().filter(r=>r.at>sp).length+(state.isOwner?reportGroups().length:0):0;
   [["tb-chat",chatN],["tb-profile",profN]].forEach(([id,n])=>{const b=$(id);b.hidden=!n;b.textContent=n>9?"9+":n;b.setAttribute("aria-label",n+" new")})}
 
 // ---------- League, crowns and Roll of the Week ----------
@@ -1436,6 +1443,41 @@ async function renderStorage(own){const el=$("pstore");if(!own||!state.db||!stat
     b.disabled=true;let n=0;for(const a of spare){if(new Set(state.rolls.map(x=>x.photo)).has(a.id))continue;try{const r=await state.assets.delete(a.id);if(r&&r.deleted!==false)n++}catch(e){}}
     state.store=null;await renderStorage(true);const m=$("storemsg");if(m)m.textContent=`Deleted ${n} unused photo${n===1?"":"s"}.`}}
 
+// ---------- Reports ----------
+// reports/<reporter>.items["<kind>:<id>"] = {kind,id,to,text,at}. Only the reporter and the app's owner can read them.
+const REPK={rolls:"review",chat:"chat message",comments:"comment"};
+const repText=(kind,x)=>kind==="rolls"?[x.shop,x.sub,x.notes].filter(Boolean).join(" · "):String(x.text||"");
+const myReport=(kind,id)=>state.me&&state.reports.some(r=>r.by===state.me&&r.kind===kind&&r.id===id);
+function repBtn(kind,x){if(!state.db||!state.me||!x.by||x.by===state.me)return"";
+  return myReport(kind,x.id)?` <button type="button" class="x rep" disabled>Reported</button>`:` <button type="button" class="x rep" data-rep="${kind}" data-rid="${esc(x.id)}" data-by="${esc(x.by)}">Report</button>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-rep]");if(!b)return;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to report";return}
+  const kind=b.dataset.rep,id=b.dataset.rid,to=b.dataset.by;
+  const src=kind==="rolls"?state.rolls:kind==="chat"?state.chat:state.comments,x=src.find(y=>y.id===id);
+  b.disabled=true;b.textContent="Reporting…";
+  try{await editDoc("reports",it=>{it[kind+":"+id]={kind,id,to,text:repText(kind,x||{}).slice(0,200),at:Date.now()};
+      const ks=Object.keys(it).sort((a,c)=>(it[a].at||0)-(it[c].at||0));while(ks.length>200)delete it[ks.shift()];return it});
+    b.textContent="Reported. Thanks, the owner will take a look."}
+  catch(err){b.disabled=false;b.dataset.sure="";b.textContent="Couldn't report. Try again"}});
+function reportGroups(){const g=new Map();
+  state.reports.forEach(r=>{const k=r.kind+":"+r.id;if(!g.has(k))g.set(k,{kind:r.kind,id:r.id,to:r.to,text:r.text,at:r.at,list:[]});const x=g.get(k);x.list.push(r);x.at=Math.max(x.at,r.at)});
+  return[...g.values()].sort((a,b)=>b.at-a.at)}
+async function clearReports(grp){for(const r of grp.list){try{await editDoc("reports",it=>{delete it[r.key];return it},r.by)}catch(e){}}}
+function renderReports(own){const el=$("preports");if(!own||!state.db||!state.isOwner){el.hidden=true;return}
+  const gs=reportGroups();el.hidden=false;
+  el.innerHTML=`<h2>Reports</h2><p class="meta">Only you can see this, as the app's owner. People can't see who reported them.</p>
+    ${gs.length?`<ul class="rpl">${gs.map((g,i)=>{const live=(g.kind==="rolls"?state.rolls:g.kind==="chat"?state.chat:state.comments).find(y=>y.id===g.id);
+      return `<li><b>${esc(REPK[g.kind][0].toUpperCase()+REPK[g.kind].slice(1))}</b> by ${whoLink(g.to,state.names[g.to]||"Someone")} · reported ${g.list.length===1?"once":g.list.length+" times"} · ${esc(ago(g.at))}
+        <p>${esc(live?repText(g.kind,live):g.text)||"<span class='meta'>No text</span>"}</p>
+        <div class="btns">${live?`<button type="button" data-rpdel="${i}">Remove it</button>`:`<span class="meta">Already removed.</span>`}<button type="button" data-rpok="${i}">${live?"It's fine, dismiss":"Clear"}</button></div></li>`}).join("")}</ul>`
+      :`<p style="margin:10px 0 0">No reports. All quiet.</p>`}<p class="msg" id="rpmsg" role="status"></p>`;
+  el.querySelectorAll("[data-rpdel],[data-rpok]").forEach(b=>b.onclick=async()=>{const g=gs[+(b.dataset.rpdel??b.dataset.rpok)];if(!g)return;
+    if(b.dataset.rpdel!=null){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to remove";return}
+      b.disabled=true;const coll=g.kind;const live=(coll==="rolls"?state.rolls:coll==="chat"?state.chat:state.comments).find(y=>y.id===g.id);
+      try{await editDoc(coll,it=>{delete it[g.id];return it},g.to);if(coll==="rolls"&&live&&live.photo&&state.assets)state.assets.delete(live.photo).catch(()=>{})}
+      catch(err){$("rpmsg").textContent="Couldn't remove it. Try again.";b.disabled=false;return}}
+    b.disabled=true;await clearReports(g);const m=$("rpmsg");if(m)m.textContent=b.dataset.rpdel!=null?"Removed.":"Dismissed."})}
+
 // ---------- Friends ----------
 // friends/<uid>.items[<otherUid>] = {at} (I want to be friends) or {at,no:true} (declined or removed)
 const frEntry=(from,to)=>state.fr.find(f=>f.from===from&&f.to===to)||null;
@@ -1475,7 +1517,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   const m=$("frmsg")||$("pfmsg");if(m)m.textContent=op==="yes"?(relOf(uid)==="friends"?`You and ${nmOf(uid)} are now friends.`:`Friend request sent to ${nmOf(uid)}.`):op==="cancel"?"Request cancelled.":"Done."});
 
 async function names(){
-  if(!state.user)return;const ids=[...new Set(state.rolls.map(x=>x.by).concat(state.chat.map(m=>m.by),state.comments.map(c=>c.by),state.votes.map(v=>v.by),state.challenges.flatMap(c=>[c.by,c.to]),state.fr.flatMap(f=>[f.from,f.to])).filter(Boolean))];if(!ids.length)return;
+  if(!state.user)return;const ids=[...new Set(state.rolls.map(x=>x.by).concat(state.chat.map(m=>m.by),state.comments.map(c=>c.by),state.votes.map(v=>v.by),state.challenges.flatMap(c=>[c.by,c.to]),state.fr.flatMap(f=>[f.from,f.to]),state.reports.map(r=>r.to)).filter(Boolean))];if(!ids.length)return;
   try{const ps=await state.user.profiles(ids);ids.forEach(id=>{const p=ps&&ps[id];state.names[id]=p&&p.isMe?"you":(p&&p.name)||"Someone"});render();renderFeed();if(!$("v-profile").hidden)renderProfile();if(!$("v-shop").hidden)renderShopPage();if(!$("v-swipe").hidden&&!swiping)renderSwipe()}catch(e){}
 }
 
@@ -1493,6 +1535,8 @@ async function start(){
   listen("comments",()=>{state.comments=flat("comments",(id,v,uid)=>typeof v.text==="string"&&typeof v.roll==="string"&&num(v.at)?{id,roll:v.roll,text:v.text,at:v.at,by:uid}:null);updateBadges();if(!$("v-profile").hidden)renderProfile();if(!$("v-swipe").hidden&&!swiping)renderSwipe();names()});
   listen("friends",()=>{state.fr=flat("friends",(to,v,from)=>num(v.at)?{from,to,at:v.at,no:!!v.no}:null);
     $("fwhol").hidden=false;updateBadges();render();if(!$("v-profile").hidden)renderProfile();names()});
+  listen("reports",()=>{state.reports=flat("reports",(key,v,uid)=>typeof v.id==="string"&&typeof v.to==="string"&&REPK[v.kind]&&num(v.at)?{key,kind:v.kind,id:v.id,to:v.to,text:String(v.text||"").slice(0,200),at:v.at,by:uid}:null);
+    render();renderFeed();updateBadges();if(!$("v-profile").hidden)renderProfile();if(!$("v-swipe").hidden&&!swiping)renderSwipe();names()});
   listen("challenges",()=>{state.challenges=flat("challenges",(id,v,uid)=>typeof v.g==="string"&&typeof v.to==="string"&&num(v.at)?{id,g:v.g,shop:String(v.shop||"a shop").slice(0,60),to:v.to,at:v.at,by:uid}:null);
     renderFeed();updateBadges();if(!$("v-profile").hidden)renderProfile();names()});
   listen("chat",(snap,err)=>{if(err){$("feed").innerHTML=`<li class="empty"><b>Chat unavailable</b>Something went wrong loading it.</li>`;return}

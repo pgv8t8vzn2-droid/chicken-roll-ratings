@@ -11,15 +11,18 @@ create table if not exists public.profiles (
 
 -- 2. Everything people post ------------------------------------------------
 -- One row per person per kind of thing (reviews, chat, comments, votes,
--- roll-offs, friends). The app keeps each person's items inside "items".
+-- roll-offs, friends, reports). The app keeps each person's items inside "items".
 create table if not exists public.docs (
-  coll text not null check (coll in ('rolls','chat','comments','votes','challenges','friends')),
+  coll text not null,
   uid text not null,
   items jsonb not null default '{}'::jsonb
     check (jsonb_typeof(items) = 'object' and octet_length(items::text) < 262144),
   updated_at timestamptz not null default now(),
   primary key (coll, uid)
 );
+alter table public.docs drop constraint if exists docs_coll_check;
+alter table public.docs add constraint docs_coll_check
+  check (coll in ('rolls','chat','comments','votes','challenges','friends','reports'));
 
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
@@ -57,8 +60,9 @@ create policy "profiles: edit your own" on public.profiles
   for update to authenticated using (id = auth.uid()::text) with check (id = auth.uid()::text);
 
 drop policy if exists "docs: anyone can read" on public.docs;
+-- Reports are private: only the person who reported and the owner see them.
 create policy "docs: anyone can read" on public.docs
-  for select using (true);
+  for select using (coll <> 'reports' or uid = auth.uid()::text or public.is_admin());
 drop policy if exists "docs: add your own" on public.docs;
 create policy "docs: add your own" on public.docs
   for insert to authenticated with check (uid = auth.uid()::text or public.is_admin());

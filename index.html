@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chicken Roll Ratings</title>
+<meta name="description" content="Rate Irish chicken fillet rolls with your friends. Build your order, score the roll, pin the shop on the map and climb the leaderboard.">
+<meta name="theme-color" content="#9c2716">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chicken Roll Ratings">
+<meta property="og:description" content="Rate Irish chicken fillet rolls with your friends. Build your order, score the roll, pin the shop on the map and climb the leaderboard.">
+<meta property="og:url" content="https://pgv8t8vzn2-droid.github.io/chicken-roll-ratings/">
+<meta property="og:image" content="https://pgv8t8vzn2-droid.github.io/chicken-roll-ratings/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,100,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, premium deli: calm, confident, food first
+   IDEA the menu board of a good deli: paprika-red masthead, clean white cards, prices and scores set like a menu
+   PICTURE a big drawn chicken roll that fills up as you score each part
+   COLOUR warm white ground, near-black ink, deep paprika red leads, toasted gold supports, lettuce green for "yes"
+   TYPE Archivo (heavy and slightly condensed for display and scores, regular for text)
+   LAYOUT laptop: rater (roll + sliders) left, leaderboard right; phone: title, roll, sliders, board */
+:root{color-scheme:light dark;--bg:light-dark(#f5f2ee,#110e0c);--paper:light-dark(#ffffff,#1b1714);--ink:light-dark(#191410,#f4eee8);--soft:light-dark(#6e645c,#a99d93);--crust:light-dark(#d9982c,#e0a542);--crustd:light-dark(#9c6a16,#c88d2c);--lettuce:#4f9a2e;--tom:light-dark(#b02e1b,#ec5a3f);--line:light-dark(#e7e0d8,#2f2823);--band:light-dark(#9c2716,#7a1d10);--shadow:light-dark(0 1px 2px rgba(25,20,16,.05),0 1px 2px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,5vw,56px)/1 "Archivo",system-ui,sans-serif;font-stretch:85%;letter-spacing:-.03em;margin:0;color:#fff}
+.sub{margin:10px 0 0;font-weight:400;font-size:17px;color:rgba(255,255,255,.82);max-width:36em}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px);box-shadow:var(--shadow)}
+h2{font:800 24px/1.1 "Archivo",system-ui,sans-serif;font-stretch:90%;letter-spacing:-.02em;margin:0 0 14px}
+.fig{position:relative;height:200px;margin:-4px 0 8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.total{display:flex;align-items:baseline;gap:10px;justify-content:center;margin-bottom:10px}
+.total b{font:800 56px/1 "Archivo",system-ui,sans-serif;font-stretch:80%;letter-spacing:-.03em;color:var(--tom);font-variant-numeric:tabular-nums}
+.total span{color:var(--soft);font-weight:600}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input[type=text],input[type=number],textarea{width:100%;font:16px "Archivo",sans-serif;padding:11px 14px;border:1px solid light-dark(#d8cfc5,#3a322c);border-radius:12px;background:var(--paper);color:var(--ink)}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ink)}
+input:not([type=range]):focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.f{margin-bottom:12px}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;margin-bottom:6px}
+.sl output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.sl small{display:block;color:var(--soft);font-size:13px;font-weight:400;line-height:1.2}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);margin-top:-10px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+button{font:600 15px "Archivo",sans-serif;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;border:1px solid light-dark(#d8cfc5,#3a322c);background:var(--paper);color:var(--ink);transition:background .15s,border-color .15s}
+button.go{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:hover{border-color:var(--ink)}
+button.go:hover{background:var(--tom);border-color:var(--tom);color:#fff}button:active{transform:translateY(1px)}
+.msg{font-size:14px;color:var(--soft);min-height:1.4em;margin:8px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{background:var(--bg);border-radius:999px;padding:4px;display:inline-flex;gap:2px}
+.tabs button{padding:6px 14px;min-height:36px;font-size:14px;border:0;background:none}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.it:first-child{border-top:0}
+.rk{font:800 20px/1 "Archivo",system-ui,sans-serif;font-stretch:80%;color:var(--soft);padding-top:4px;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:17px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.meta{color:var(--soft);font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--crust)}
+.note{font-size:14px;margin-top:6px;font-style:italic}
+.sc{font:800 30px/1 "Archivo",system-ui,sans-serif;font-stretch:80%;letter-spacing:-.02em;color:var(--tom);white-space:nowrap;text-align:right}
+.sc small{display:block;font:600 12px "Archivo",sans-serif;color:var(--soft);margin-top:4px}
+.x{border:0;background:none;color:var(--soft);font-size:13px;padding:4px 0;min-height:0;text-decoration:underline}
+.empty{text-align:center;padding:28px 10px;color:var(--soft)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:4px}
+:root{--river:light-dark(#7fb6d6,#3f6f8c);--road1:light-dark(#e3a24a,#a8742f);--road2:light-dark(#f0d6a6,#6b5634);--sea:light-dark(#d9edf4,#102530);--land:light-dark(#cde5b4,#2a4321);--coast:light-dark(#8fb877,#4f7a3c)}
+.col{display:grid;gap:28px}
+.map{position:relative;height:clamp(360px,52vw,520px);border-radius:10px;overflow:hidden;background:var(--sea);cursor:crosshair}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font:700 12px "Archivo",sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.pin{cursor:pointer}
+.pin:focus{outline:none}.pin:focus circle,.pin:hover circle{stroke:var(--ink);stroke-width:3px}
+.map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map:active{cursor:grabbing}
+.map .cty{font:600 12px "Archivo",sans-serif;fill:var(--coast);letter-spacing:.04em;stroke:none}
+.map .twn{fill:var(--ink)}
+.sugwrap{position:relative}
+.sug{position:absolute;left:0;top:100%;z-index:6;width:max(100%,min(340px,calc(100vw - 40px)));margin:4px 0 0;padding:4px;list-style:none;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(40,20,0,.16);max-height:330px;overflow-y:auto}
+.sug li{padding:8px 10px;border-radius:8px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.sug li[aria-selected=true],.sug li:hover{background:color-mix(in srgb,var(--crust) 22%,transparent)}
+.sug b{font-size:15px;overflow-wrap:anywhere}
+.sug span{grid-column:1;font-size:13px;color:var(--soft)}
+.sug em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap}
+.sug .none{cursor:default;color:var(--soft);font-size:14px;display:block}
+.linked{color:var(--ink)}
+.linked b{color:#3f8a2f}
+.spop{position:absolute;z-index:2;width:min(260px,calc(100% - 20px));background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 20px rgba(40,20,0,.18)}
+.spop b{display:block;font-size:16px;padding-right:28px;overflow-wrap:anywhere}
+.spop .btns{margin-top:8px;align-items:center}
+.spop .btns .go{padding:8px 14px;min-height:40px;font-size:14px}
+.spx{position:absolute;top:4px;right:4px;width:36px;height:36px;min-height:0;padding:0;border:0;background:none;font-size:22px;color:var(--soft)}
+.mkey i.sdot{background:var(--paper);border:2px solid var(--ink);width:9px;height:9px}
+.attr{font-size:12px;color:var(--soft);margin:6px 0 0}
+.attr a{color:inherit}
+.map .sd{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+.map .sd.hl{fill:var(--tom);stroke:var(--paper)}
+.map .lk{font:italic 600 11px "Archivo",sans-serif;fill:var(--river)}
+.map .shopn{font:700 12px "Archivo",sans-serif;fill:var(--ink)}
+.map .rd2{opacity:0;transition:opacity .2s}
+.map.zoomed .rd2{opacity:1}
+.map .rd1{opacity:.75}
+.zb{position:absolute;top:10px;right:10px;display:grid;gap:6px;z-index:1}
+.zb button{width:44px;height:44px;padding:0;font-size:22px;line-height:1;border-radius:10px;background:var(--paper)}
+.zb button#zfit{font-size:13px}
+.mapwrap{position:relative}
+.findrow{margin-bottom:10px}
+.findrow input{width:100%}
+.gm{display:inline-block;font-size:14px;font-weight:600;color:var(--tom);margin-top:6px}
+.links{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.links .gm{margin:0}
+.mkey{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}
+.mkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.where{font-size:14px;color:var(--soft);margin-top:4px}
+.where b{color:var(--ink)}
+.drop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:88px;border:2px dashed var(--line);border-radius:10px;background:var(--bg);color:var(--soft);font-weight:600;cursor:pointer;position:relative;overflow:hidden;padding:8px}
+.drop:hover,.drop:focus-within{border-color:var(--crust)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop img{max-height:180px;border-radius:8px;object-fit:cover}
+.drop.has span{display:none}
+.shot{display:block;margin-top:10px}
+.shot img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+h3{font:700 18px/1.2 "Archivo",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.yr{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:6px 0 16px;padding:16px 0}
+.hint{margin:2px 0 6px;color:var(--soft);font-size:14px}
+.yr .fig{height:250px;margin:0}
+.otext{text-align:center;font-weight:600;margin:4px 0 12px;font-size:15px}
+.og{margin-bottom:10px}
+.ol{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:6px 14px;font-size:14px;font-weight:500;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.rhead .total{margin:0}
+.rhead .total b{font-size:44px}
+.grp{border:0;padding:0;margin:0 0 10px}
+.grp legend{font-weight:700;font-size:13px;color:var(--tom);padding:0;margin-bottom:2px;text-transform:none}
+.sl.scale output{font-size:13px;text-align:right}
+.sl{grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 4.4em}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:-10px}
+.mini{width:150px;height:84px;margin-top:4px}
+.mini svg{width:100%;height:100%}
+.ord{font-size:13px;color:var(--soft)}
+@media(max-width:480px){.sl{grid-template-columns:minmax(0,1fr) 3.6em}.sl>div{grid-column:1/-1;grid-row:2}.sl label{grid-column:1}.sl output{grid-column:2;grid-row:1}}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.narrow{max-width:760px;margin:0 auto;display:grid;gap:24px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:clamp(2px,4vw,48px);background:var(--paper);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;padding:6px 8px;border-radius:12px;color:var(--soft);text-decoration:none;font-size:12px;font-weight:700}
+.tabbar svg{height:26px;width:auto;fill:currentColor}
+.tabbar{background:color-mix(in srgb,var(--paper) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.tabbar a{font-weight:600}
+.tabbar a[aria-current=page]{color:var(--tom);background:none}
+.tabbar a:focus-visible{outline:2px solid var(--ink)}
+.who{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.who h2{margin:0}
+.av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font:800 28px "Archivo",system-ui,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.stat{background:var(--bg);border:0;border-radius:12px;padding:14px}
+.stat b{display:block;font:800 26px/1.1 "Archivo",system-ui,sans-serif;font-stretch:85%;letter-spacing:-.02em;color:var(--tom);overflow-wrap:anywhere}
+.stat span{font-size:13px;color:var(--soft)}
+#plist .it{grid-template-columns:minmax(0,1fr) auto}
+#plist .rk{display:none}
+.swipe{max-width:480px;margin:0 auto}
+.shead{margin-bottom:12px}.shead h2{margin:0}
+.deck{position:relative;height:clamp(320px,calc(100svh - 430px),600px);margin:0 auto;width:100%}
+.scard{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:var(--line);box-shadow:0 2px 0 var(--line);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.scard.back{transform:scale(.95) translateY(10px);filter:brightness(.92)}
+.scard img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.scard .cap{position:absolute;left:0;right:0;bottom:0;padding:48px 16px 14px;background:linear-gradient(transparent,rgba(20,10,2,.85));color:#fff}
+.scard .cap b{display:block;font:800 24px/1.1 "Archivo",system-ui,sans-serif}
+.scard .cap .sc{position:absolute;right:16px;bottom:14px;color:#fff;font-size:34px}
+.scard .cap .sc small{color:#f6e9d6}
+.scard .cap span{font-size:14px;display:block;padding-right:70px}
+.stamp{position:absolute;top:22px;padding:4px 12px;border:4px solid;border-radius:10px;font:800 30px "Archivo",system-ui,sans-serif;opacity:0;transform:rotate(-12deg);pointer-events:none}
+.stamp.y{left:18px;color:#3fae3a;border-color:#3fae3a}
+.stamp.n{right:18px;color:#e0402b;border-color:#e0402b;transform:rotate(12deg)}
+.scard.gone{transition:transform .35s ease-in,opacity .35s}
+.scard.snap{transition:transform .25s}
+.sbtns{display:flex;justify-content:center;gap:36px;margin:16px 0 4px}
+.sb{width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--paper);border:2px solid var(--line)}
+.sb svg{width:28px;height:28px;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sb.nope svg{stroke:#e0402b}.sb.yes svg{stroke:#3fae3a;fill:#3fae3a}
+.sdone{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:18px;padding:24px;color:var(--soft)}
+.sdone b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.sdone button{margin-top:12px}
+.sinfo{font-size:14px;margin:12px 0 0}
+.likes{font-weight:700;color:#3fae3a}
+.cmts h3{margin-bottom:8px}
+.clist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.clist li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.clist .by{font-size:12px;font-weight:700;color:var(--soft)}
+.clist p{margin:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.scard.gone,.scard.snap{transition:none}}
+.shoprow{position:relative}
+.shoprow:hover{background:color-mix(in srgb,var(--crust) 10%,transparent)}
+a.nm{color:var(--ink);text-decoration:none}
+a.nm:hover{text-decoration:underline}
+.stretch::after{content:"";position:absolute;inset:0}
+.subhead{list-style:none;font-weight:700;font-size:13px;color:var(--soft);padding:16px 0 4px;border-top:1px solid var(--line)}
+.back{display:inline-block;font-weight:700;color:var(--soft);text-decoration:none;margin-bottom:10px;padding:6px 0}
+.shophead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.shophead h2{margin:0 0 4px;font-size:clamp(26px,4vw,36px);line-height:1.05}
+.shophead p{margin:0}
+.rankline{font-weight:700;color:var(--tom);margin-top:4px!important}
+.big{text-align:right}
+.big b{display:block;font:800 56px/1 "Archivo",system-ui,sans-serif;color:var(--tom)}
+.big span{font-size:13px;color:var(--soft);font-weight:600}
+.sh3{margin:20px 0 10px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 24px}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) 90px 2.4em;gap:10px;align-items:center;font-size:14px}
+.cat .bar{height:8px}
+.cat b{text-align:right;font-variant-numeric:tabular-nums}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.shopcard .stat b{font-size:clamp(18px,4.6vw,24px);overflow-wrap:normal;word-break:normal;hyphens:none}
+.shopcard .btns{margin-top:18px;align-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:-2px 0 12px}
+.filters label{font-size:12px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;gap:3px;margin:0}
+.filters select{font:600 14px "Archivo",sans-serif;padding:7px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:38px;max-width:46vw}
+.tabbar a{position:relative}
+.tbadge{position:absolute;top:2px;right:10px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--tom);color:#fff;font:700 11px/19px "Archivo",sans-serif;text-align:center}
+.celebrate{margin-top:12px;border:2px solid var(--crust);border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--crust) 14%,var(--paper));position:relative}
+.celebrate h3{margin:0 0 4px;padding-right:30px}
+.celebrate p{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.bchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:600;font-size:13px}
+.bchip.off{background:var(--bg);color:var(--soft);border:1px solid var(--line);font-weight:600}
+.act{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.act li{padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.act li.new{border-color:var(--tom);background:color-mix(in srgb,var(--tom) 8%,var(--paper))}
+.act time{display:block;font-size:12px;color:var(--soft)}
+.act a{color:var(--ink)}
+.passwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:600px){.passwrap{grid-template-columns:minmax(0,1fr)}}
+.pass svg{width:100%;height:auto;display:block}
+.pass path{stroke:var(--paper);stroke-width:1}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.badge.got{border-color:var(--crust);background:color-mix(in srgb,var(--crust) 18%,var(--paper))}
+.badge b{display:block;font-size:15px}
+.badge span{display:block;font-size:12.5px;color:var(--soft);line-height:1.35}
+.badge .pr{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.badge .pr i{display:block;height:100%;background:var(--crust)}
+.badge.got .pr{display:none}
+.lg{width:100%;border-collapse:collapse;font-size:14px}
+.lg th{text-align:left;font-size:12px;color:var(--soft);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.lg td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.lg td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.lg tr.me td{background:color-mix(in srgb,var(--crust) 14%,transparent)}
+.lg a{color:var(--ink)}
+.crowns{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.crowns li{padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.crowns b{display:block}
+.rotw{border:2px solid var(--tom)}
+.rotw .row{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:14px;align-items:center}
+.rotw .pic{width:140px;height:100px;border-radius:10px;overflow:hidden;background:var(--bg)}
+.rotw .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.rotw .pic svg{width:100%;height:100%}
+@media(max-width:480px){.rotw .row{grid-template-columns:96px minmax(0,1fr) auto}.rotw .pic{width:96px;height:70px}}
+.kicker{font-weight:700;color:var(--tom);font-size:13px;margin:0 0 6px}
+.hours{font-weight:700}.hours.open{color:#3f8a2f}.hours.shut{color:var(--tom)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(20,10,2,.55);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{position:relative;background:var(--paper);border-radius:16px;padding:16px;width:min(440px,100%);max-height:calc(100svh - 32px);overflow:auto}
+.mbox img{width:100%;border-radius:10px;display:block;margin:8px 0;background:var(--line);aspect-ratio:4/5}
+.back[hidden],.btns [hidden]{display:none}
+.sug li.add b{color:var(--tom)}
+.sug li.cm span::before{content:"Added by the community · "}
+a.who-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.editing{outline:3px solid var(--crust);outline-offset:6px;border-radius:12px}
+.getgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.getc{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.getc .k{font-size:12px;font-weight:700;color:var(--tom);text-transform:uppercase;letter-spacing:.04em}
+.getc .fg{height:90px;margin:6px 0}
+.getc .fg svg{width:100%;height:100%}
+.getc p{margin:4px 0;font-size:14px}
+.makers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.makers li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.makers b{overflow-wrap:anywhere}
+.makers span{white-space:nowrap;color:var(--soft)}
+.chal{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.chal .row{display:flex;gap:8px;flex-wrap:wrap}
+.chal select{font:600 15px "Archivo",sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:42px;flex:1;min-width:0}
+.ro{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ro li{padding:10px 12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-size:14px}
+.ro li.mine{border-color:var(--tom)}
+.ro .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:6px;text-align:center}
+.ro .vs b{display:block;font-family:"Archivo",sans-serif;font-weight:800;font-size:26px;color:var(--tom);font-weight:400}
+.ro .vs small{color:var(--soft);font-weight:700}
+.ro details{margin-top:6px}
+.ro summary{cursor:pointer;font-weight:700;color:var(--soft);font-size:13px}
+.ro table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.ro td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.ro td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ro a{color:var(--ink)}
+.ro .st{font-size:12px;font-weight:700;color:var(--soft)}
+.ro .btns{margin-top:8px}
+.taste .pct{font-family:"Archivo",sans-serif;font-weight:800;font-size:44px;color:var(--tom);line-height:1}
+.taste ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.taste li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.taste li span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.yir{border:2px solid var(--crust);background:color-mix(in srgb,var(--crust) 12%,var(--paper))}
+.yir .big{font-family:"Archivo",sans-serif;font-weight:800;font-size:56px;color:var(--tom);line-height:1;margin:4px 0}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:4px}
+.rtop h2{margin:0}
+.mode{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:2px}
+.mode button{border:0;background:none;min-height:36px;padding:6px 14px;font-size:14px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#modehint{margin:6px 0 14px}
+.quick input[type=range]{height:48px}
+.quick .ends{margin-top:-8px}
+.welcome{margin-bottom:28px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 36px;align-items:center;position:relative}
+.welcome h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.welcome p{margin:0 0 6px;font-size:17px}
+.welcome .btns{margin-top:14px}
+.welcome ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.welcome li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.welcome li .rk{padding:0}
+.welcome li a{color:var(--ink);font-weight:700;text-decoration:none}
+.welcome li a:hover{text-decoration:underline}
+.welcome li .sc{font-size:24px}
+.welcome .wt{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 8px}
+@media(max-width:720px){.welcome{grid-template-columns:minmax(0,1fr)}}
+.welcome[hidden]{display:none}
+.qk{font-size:13px;color:var(--soft);margin-top:6px}
+.store .meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.store .meter i{display:block;height:100%;background:var(--ink)}
+.store .meter i.warn{background:var(--crust)}.store .meter i.full{background:var(--tom)}
+.store .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
+.store .row b{font-variant-numeric:tabular-nums}
+.store .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-top:14px}
+.store .counts div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--soft)}
+.store .counts b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.frbtns{margin:-4px 0 16px}
+.frbtns .meta{align-self:center}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.flist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bg)}
+.flist .fav{width:40px;height:40px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font-weight:800}
+.flist a{color:var(--ink);font-weight:700;text-decoration:none}
+.flist a:hover{text-decoration:underline}
+.flist .meta{display:block;font-size:13px}
+.flist .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.flist button{min-height:36px;padding:6px 14px;font-size:14px}
+.flist li.req{background:color-mix(in srgb,var(--tom) 8%,var(--paper));border:1px solid color-mix(in srgb,var(--tom) 35%,transparent)}
+@media(max-width:480px){.flist li{grid-template-columns:40px minmax(0,1fr)}.flist .acts{grid-column:1/-1;justify-content:flex-start}}
+.soon{text-align:center;color:var(--soft);font-size:14px;margin:0}
+.feed{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:min(62vh,640px);overflow-y:auto;overscroll-behavior:contain}
+.bub{max-width:80%;align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:8px 12px}
+.bub.me{align-self:flex-end;background:color-mix(in srgb,var(--crust) 30%,var(--paper));border-radius:14px 14px 4px 14px}
+.bub .by{font-size:12px;font-weight:700;color:var(--soft)}
+.bub p{margin:0;overflow-wrap:anywhere}
+.rv{align-self:stretch;border:1.5px solid var(--crust);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper)}
+.rv .mini{width:110px;height:62px;margin:0}
+.rv .sc{font-size:24px}
+.rv .t{font-size:14px}
+.rv .t b{display:block;font-size:15px}
+.composer{display:flex;gap:8px}
+.composer input{flex:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:480px){.rv{grid-template-columns:80px minmax(0,1fr) auto}.rv .mini{width:80px;height:46px}}
+.it.hl{background:color-mix(in srgb,var(--crust) 16%,transparent);border-radius:10px;padding-inline:8px}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <h1>Chicken Roll Ratings</h1>
+  <p class="sub">Score the roll, settle the argument. Best one in town goes on top.</p>
+</div></header>
+
+<main class="band view" id="v-review"><div class="wrap"><section class="card welcome" id="welcome" hidden></section></div><div class="wrap grid">
+  <section class="card" aria-labelledby="rh">
+    <div class="rtop"><h2 id="rh">Rate a roll</h2>
+      <div class="mode" role="group" aria-label="Type of review"><button type="button" id="mfull" aria-pressed="true">Full review</button><button type="button" id="mquick" aria-pressed="false">Quick rate</button></div></div>
+    <p class="hint" id="modehint">Score every part of the roll. In a hurry? Switch to Quick rate.</p>
+    <form id="form">
+      <div class="row2 f">
+        <div><label for="shop">Shop</label><div class="sugwrap"><input id="shop" type="text" required maxlength="60" placeholder="Start typing, e.g. Centra" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="shopsug"><ul class="sug" id="shopsug" role="listbox" aria-label="Nearby shops" hidden></ul></div>
+        <div class="where" id="shoplink"></div><a class="gm" id="gm" href="#" target="_blank" rel="noopener" hidden>Find it on Google Maps ↗</a></div>
+        <div><label for="price">Price (€)</label><input id="price" type="number" min="0" step="0.1" inputmode="decimal" placeholder="6.50"></div>
+      </div>
+      <div class="f"><label for="sub">Town</label><input id="sub" type="text" maxlength="40" list="towns" autocomplete="off" placeholder="Start typing, e.g. Galway"><datalist id="towns"></datalist>
+        <div class="where" id="where">Pick a town, or zoom in on the map and tap the exact spot.</div></div>
+      <section class="yr" id="yrsec" aria-labelledby="yh">
+        <h3 id="yh">Your roll</h3>
+        <p class="hint">Tap what you ordered and the roll builds itself.</p>
+        <div class="fig" id="fig"></div>
+        <p class="otext" id="otext"></p>
+        <div class="sl scale"><label for="osize">Size<small>small to huge</small></label><div><input type="range" id="osize" min="0" max="10" step="0.5" value="5"><div class="ends"><span>Small</span><span>Huge</span></div></div><output id="osizeo">Regular</output></div>
+        <div id="order"></div>
+      </section>
+      <div id="fullrate"><div class="rhead"><h3>The rating</h3><div class="total"><b id="tot">7.0</b><span>out of 10</span></div></div>
+      <div id="sliders"></div></div>
+      <div class="quick f" id="quickrate" hidden><div class="rhead"><h3><label for="qscore" style="font:inherit;margin:0">Overall score</label></h3><div class="total"><b id="qtot">7.0</b><span>out of 10</span></div></div>
+        <input type="range" id="qscore" min="0" max="10" step="0.5" value="7"><div class="ends"><span>Awful</span><span>Perfect</span></div>
+        <p class="hint">You can add the full breakdown later with Edit.</p></div>
+      <div class="f"><label for="maker">Who made it? <small>Optional. A first name or a kind description, e.g. "Sarah" or "the lad with the beard"</small></label><input id="maker" type="text" maxlength="40" autocomplete="off" placeholder="Give the roll maker a shout-out"></div>
+      <div class="f"><label for="notes">Notes</label><textarea id="notes" maxlength="240" placeholder="Anything else? Worth the drive?"></textarea></div>
+      <div class="f" id="phf" hidden><label for="photo">Photo</label>
+        <label class="drop" id="drop"><input id="photo" type="file" accept="image/*"><img id="prev" alt="" hidden><span id="dropt">Add a photo of the roll</span></label>
+        <button type="button" class="x" id="phx" hidden>Remove photo</button></div>
+      <div class="btns"><button class="go" type="submit" id="savebtn">Save rating</button><button type="button" id="clr">Reset</button><button type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+      <p class="msg" id="msg" role="status"></p>
+      <div class="celebrate" id="celebrate" hidden></div>
+    </form>
+  </section>
+
+  <div class="col">
+  <section class="card" aria-labelledby="mh">
+    <h2 id="mh">Where they were rated</h2>
+    <div class="findrow"><label for="find">Find a town or shop</label><input id="find" type="text" list="towns" autocomplete="off" placeholder="Town or shop, e.g. Maynooth Dunnes"><div class="where" id="findmsg" role="status"></div></div>
+    <div class="mapwrap"><div class="map" id="map" role="img" aria-label="Map of Ireland with a pin for each rated chicken roll. Scroll or pinch to zoom, drag to move."></div>
+    <div class="zb"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Show all of Ireland">All</button></div>
+    <div class="spop" id="spop" hidden role="dialog" aria-labelledby="spn"><button type="button" class="spx" id="spx" aria-label="Close">×</button><b id="spn"></b><div class="meta" id="spa"></div><div class="meta" id="spr"></div>
+      <div class="btns"><button type="button" class="go" id="sprev">Review this shop</button><a class="gm" id="spg" href="#" target="_blank" rel="noopener">Google Maps ↗</a></div></div></div>
+    <div class="mkey"><span><i style="background:var(--tom)"></i>8 and up</span><span><i style="background:var(--crust)"></i>6 to 8</span><span><i style="background:var(--soft)"></i>under 6</span><span><i style="background:var(--ink)"></i>number of reviews</span><span><i class="sdot"></i>shop with no reviews yet</span><span>Zoom in to see every shop. Tap a dot to review it, or a pin to open the shop's page.</span></div>
+    <p class="attr">Shop data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+  </section>
+  <section class="card" aria-labelledby="lh">
+    <h2 id="lh">The leaderboard</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="filters" id="filters">
+      <label>County<select id="fcounty"><option value="">All of Ireland</option></select></label>
+      <label>Chicken<select id="fchick"><option value="">Any</option></select></label>
+      <label>Max price<select id="fprice"><option value="">Any</option><option value="5">€5</option><option value="6">€6</option><option value="7">€7</option><option value="8">€8</option></select></label>
+      <label id="fwhol" hidden>Reviews by<select id="fwho"><option value="">Everyone</option><option value="friends">Me and my friends</option></select></label>
+      <button type="button" class="x" id="fclear" hidden>Clear filters</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <ul class="list" id="list"><li class="empty">Loading the counter…</li></ul>
+  </section>
+  </div>
+</div></main>
+
+<main class="band view" id="v-shop" hidden><div class="wrap narrow" id="shopv"></div></main>
+
+<main class="band view" id="v-profile" hidden><div class="wrap narrow">
+  <section class="card prof">
+    <a class="back" id="pback" href="#chat" hidden>← Back</a>
+    <div class="who"><div class="av" id="pav">?</div><div><h2 id="pname">Your profile</h2><p class="meta" id="psub">Your rolls and stats</p></div></div>
+    <div class="btns frbtns" id="pfriend" hidden></div>
+    <div class="stats" id="pstats"></div>
+  </section>
+  <section class="card" id="pfriends" hidden></section>
+  <section class="card store" id="pstore" hidden></section>
+  <section class="card yir" id="pyear" hidden></section>
+  <section class="card" id="ptaste" hidden></section>
+  <section class="card" id="pactc"><h2>Activity</h2><ul class="act" id="pact"></ul></section>
+  <section class="card"><h2>Roll passport</h2><p class="meta" id="ppsub"></p><div class="passwrap"><div class="pass" id="ppass"></div><div><h3 class="sh3">Chains ticked off</h3><div class="chips" id="pbrands"></div></div></div></section>
+  <section class="card"><h2>Badges</h2><p class="meta" id="pbsub"></p><div class="bgrid" id="pbadges"></div></section>
+  <section class="card"><h2 id="prevh">Your reviews</h2><ul class="list" id="plist"></ul></section>
+</div></main>
+
+<main class="band view" id="v-chat" hidden><div class="wrap narrow">
+  <section class="card rotw" id="rotw" hidden></section>
+  <section class="card"><h2>This month's league</h2><p class="meta" id="lgsub"></p><div class="scroll"><table class="lg" id="lgt"></table></div>
+    <h3 class="sh3">Town crowns</h3><p class="meta">The person with the most rolls rated in a town holds its crown (2 or more needed).</p><ul class="crowns" id="crowns"></ul></section>
+  <section class="card" id="rocard" hidden><h2>Roll-offs</h2><p class="meta">Challenge a friend from the page of any shop you've rated. They have a week to rate the same shop, then you compare.</p><ul class="ro" id="rolist"></ul></section>
+  <section class="card chat">
+    <h2>Community</h2>
+    <p class="meta">Chat about rolls. New reviews show up here as they're posted.</p>
+    <ol class="feed" id="feed"><li class="empty">Loading the chat…</li></ol>
+    <form class="composer" id="cform"><label for="ctext" class="sr">Message</label><input id="ctext" type="text" maxlength="500" autocomplete="off" placeholder="Say something about a roll"><button class="go" type="submit">Send</button></form>
+    <p class="msg" id="cmsg" role="status"></p>
+  </section>
+</div></main>
+
+<main class="band view" id="v-swipe" hidden><div class="wrap swipe">
+  <div class="shead"><h2>Swipe rolls</h2><p class="meta">Reviews with photos. Swipe right if you'd eat it, left if you wouldn't.</p></div>
+  <div class="deck" id="deck"></div>
+  <div class="sbtns" id="sbtns" hidden>
+    <button type="button" class="sb nope" id="bnope" aria-label="Swipe left: wouldn't eat it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button type="button" class="sb yes" id="byes" aria-label="Swipe right: would eat it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></button>
+  </div>
+  <p class="msg" id="smsg" role="status"></p>
+  <section class="card cmts" id="cmts" hidden aria-labelledby="cmh">
+    <h3 id="cmh">Comments</h3>
+    <ol class="clist" id="clist"></ol>
+    <form class="composer" id="cmform"><label for="cmtext" class="sr">Comment</label><input id="cmtext" type="text" maxlength="300" autocomplete="off" placeholder="Comment on this roll"><button class="go" type="submit">Post</button></form>
+  </section>
+</div></main>
+
+<div class="modal" id="cardm" hidden role="dialog" aria-modal="true" aria-labelledby="cardh"><div class="mbox">
+  <button type="button" class="spx" id="cardx" aria-label="Close">×</button><h3 id="cardh">Your roll card</h3>
+  <img id="cardimg" alt="Roll card">
+  <p class="meta">On a phone, press and hold the picture to save or share it.</p>
+  <div class="btns"><button type="button" class="go" id="cardsave" hidden>Save image</button></div><p class="msg" id="cardmsg" role="status"></p>
+</div></div>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="#review" data-v="review"><svg viewBox="0 0 48 28" aria-hidden="true"><path d="M3 15c0-9 9-12 21-12s21 3 21 12z"/><rect x="4" y="16.5" width="40" height="3.5" rx="1.75"/><path d="M4 21.5h40c0 3-3 4.5-6 4.5H10c-3 0-6-1.5-6-4.5z"/></svg><span>Review</span></a>
+  <a href="#profile" data-v="profile"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="9" r="5.5"/><path d="M3.5 26c0-6 4.7-10 10.5-10s10.5 4 10.5 10z"/></svg><span>Profile</span><b class="tbadge" id="tb-profile" hidden></b></a>
+  <a href="#swipe" data-v="swipe"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="15" height="20" rx="3" transform="rotate(-10 10 15)" opacity=".45"/><rect x="9" y="3" width="15" height="20" rx="3"/><path d="M16.5 17.5s-4-2.6-4-5.4a2.2 2.2 0 0 1 4-1.3 2.2 2.2 0 0 1 4 1.3c0 2.8-4 5.4-4 5.4z" fill="var(--paper)"/></svg><span>Swipe</span></a>
+  <a href="#chat" data-v="chat"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 4h20a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H12l-6 5v-5H4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg><span>Chat</span><b class="tbadge" id="tb-chat" hidden></b></a>
+</nav>
+
+<script src="vendor/supabase-2.119.0.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const PHOTO=window.PHOTO_BASE||"/_blob/";
+// Rating categories, grouped. "crunch" is a soft-to-crispy scale, not a score.
+const GROUPS=[
+  ["Roll",[["bread","Quality","fresh, well baked"],["crunch","Crunch","soft to crispy",1]]],
+  ["Chicken",[["chicken","Chicken","amount, juiciness, flavour"]]],
+  ["Sauce",[["sauce","Taste","flavour of the sauce"],["spcm","Sauce per cm² (SPcm²)","coverage across every bite"]]],
+  ["Fillings",[["fill","Fillings","choice and amount"],["dist","Distribution of fillings","spread evenly, end to end"]]],
+  ["Overall",[["qual","Quality of ingredients",""],["fresh","Freshness of all components",""],["rmt","Roll making technique (RMT)","layering, cut, wrap"],["value","Value","bang for buck"]]]];
+const CATS=GROUPS.flatMap(g=>g[1]);
+const SCORED=CATS.filter(c=>!c[3]).map(c=>c[0]);
+const state={s:Object.fromEntries(CATS.map(c=>[c[0],c[3]?5:7])),rolls:[],sort:"score",me:null,db:null,user:null,names:{}};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>typeof v==="number"&&isFinite(v);
+const avgOf=(s,keys)=>{const v=keys.map(k=>s&&s[k]).filter(num);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+const isQuick=s=>!SCORED.some(k=>num(s&&s[k]))&&num(s&&s.overall);
+const avg=s=>isQuick(s)?s.overall:avgOf(s,SCORED);
+const crunchWord=v=>["Soft","Soft","Softish","Middling","Crisp","Crispy"][Math.round(v/2)]||"Middling";
+
+$("sliders").innerHTML=GROUPS.map(([g,cs])=>`<fieldset class="grp"><legend>${g}</legend>${cs.map(([k,l,h,scale])=>
+  `<div class="sl${scale?" scale":""}"><label for="r_${k}">${l}${h?`<small>${h}</small>`:""}</label><div><input type="range" id="r_${k}" min="0" max="10" step="0.5" value="${state.s[k]}">${scale?`<div class="ends"><span>Soft</span><span>Crispy</span></div>`:""}</div><output id="o_${k}">${scale?crunchWord(state.s[k]):state.s[k]}</output></div>`).join("")}</fieldset>`).join("");
+$("legend").innerHTML="Bars: "+GROUPS.map(g=>g[0]).join(" · ");
+CATS.forEach(([k,,,scale])=>$("r_"+k).addEventListener("input",e=>{state.s[k]=+e.target.value;$("o_"+k).textContent=scale?crunchWord(+e.target.value):e.target.value;$("tot").textContent=avg(state.s).toFixed(1)}));
+
+// "Your roll": what you ordered
+const OPT={
+  chicken:["Plain fillet","Spicy fillet","Cajun","Southern fried","Tenders","Roast breast"],
+  sauces:["Mayo","Garlic mayo","Sweet chilli","BBQ","Taco","Ketchup","Hot sauce","Butter"],
+  fills:["Lettuce","Tomato","Cheese","Red onion","Peppers","Jalapeños","Sweetcorn","Coleslaw","Cucumber","Stuffing","Bacon"],
+  toasted:["Toasted"]};
+const MULTI={sauces:1,fills:1,toasted:1};
+const sizeWord=v=>["Small","Small","Smallish","Regular","Big","Huge"][Math.round(v/2)]||"Regular";
+const ORDER0={size:5,chicken:"Plain fillet",sauces:["Mayo"],fills:["Lettuce","Tomato"],toasted:[]};
+const cloneO=o=>({size:o.size,chicken:o.chicken,sauces:[...o.sauces],fills:[...o.fills],toasted:[...o.toasted]});
+state.o=cloneO(ORDER0);
+function cleanOrder(o){if(!o||typeof o!=="object")return null;const ok=(k,v)=>OPT[k].includes(v);
+  return{size:num(o.size)?Math.max(0,Math.min(10,o.size)):o.size==="Half"?3:5,chicken:ok("chicken",o.chicken)?o.chicken:"Plain fillet",
+    sauces:Array.isArray(o.sauces)?o.sauces.filter(v=>ok("sauces",v)).concat(Array.isArray(o.fills)&&o.fills.includes("Butter")&&!o.sauces.includes("Butter")?["Butter"]:[]):[],fills:Array.isArray(o.fills)?o.fills.filter(v=>ok("fills",v)):[],toasted:o.toasted===true||(Array.isArray(o.toasted)&&o.toasted.length)?["Toasted"]:[]}}
+const orderText=o=>[`${sizeWord(o.size)} roll${o.toasted.length?", toasted":""}`,o.chicken,o.sauces.join(", ")||"no sauce",OPT.fills.filter(f=>o.fills.includes(f)).join(", ")].filter(Boolean).join(" · ");
+const LBL={chicken:"Chicken",sauces:"Sauces",fills:"Fillings",toasted:"Extras"};
+function renderChips(){$("order").innerHTML=Object.keys(OPT).map(k=>`<div class="og"><span class="ol">${LBL[k]}</span><div class="chips">${OPT[k].map(v=>{const on=MULTI[k]?state.o[k].includes(v):state.o[k]===v;return `<button type="button" class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`}).join("")}</div></div>`).join("");
+  $("otext").textContent=orderText(state.o)}
+$("order").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(MULTI[k]){const a=state.o[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}else state.o[k]=v;renderChips();drawRoll()});
+renderChips();
+$("osize").addEventListener("input",e=>{state.o.size=+e.target.value;$("osizeo").textContent=sizeWord(state.o.size);$("otext").textContent=orderText(state.o);drawRoll()});
+
+// The roll picture, built from the order
+const BREAD={Roll:["#e8a33d","#b8761f"]};
+const CHK={"Plain fillet":["#e8b25e","#b97a2e"],"Spicy fillet":["#d9652b","#9c3a12"],"Cajun":["#b9552a","#7d2e0f"],"Southern fried":["#d4893a","#8f5518"],"Tenders":["#e5a54f","#a8692a"],"Roast breast":["#f1dcc0","#b98a5a"]};
+const SAU={"Mayo":"#fff4d2","Garlic mayo":"#f4f0e2","Sweet chilli":"#e8452c","BBQ":"#6b2a14","Taco":"#c2471d","Ketchup":"#c8102e","Hot sauce":"#ef3a12"};
+function rollSVG(o,W,H,label){
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const cx=W/2,rw=Math.min(W*0.45,H*1.25)*(0.6+0.04*(num(o.size)?o.size:5)),u=H/230;
+  const [bc,bd]=BREAD.Roll,tst=o.toasted.length>0;
+  const fills=(o.sauces.includes("Butter")?["Butter"]:[]).concat(OPT.fills.filter(f=>o.fills.includes(f)));
+  const botH=28*u,topH=52*u,baseY=H-botH-16*u,room=baseY-topH-10*u-24*u;
+  const t=Math.max(5*u,Math.min(15*u,room/Math.max(1,fills.length+1.5)));
+  const x0=cx-rw*0.94,x1=cx+rw*0.94,span=x1-x0;
+  let y=baseY,out="";
+  const along=(n,f)=>{for(let i=0;i<n;i++)f(x0+span*(i+0.5)/n,i)};
+  fills.forEach(f=>{const yy=y-t/2;let s="";
+    if(f==="Butter"){const bt=Math.max(3*u,t*0.45);s+=`<rect x="${x0+3*u}" y="${y-bt}" width="${span-6*u}" height="${bt}" rx="${bt/2}" fill="#f7d76a"/>`;
+      along(9,(x,i)=>s+=`<ellipse cx="${x}" cy="${y-bt*0.6}" rx="${span/20}" ry="${bt*0.35}" fill="#fff0b0" opacity="${i%2?.9:.6}"/>`);out+=s;y-=bt;return}
+    if(f==="Lettuce")along(10,(x,i)=>s+=`<ellipse cx="${x}" cy="${yy}" rx="${span/14}" ry="${t*0.75}" fill="${i%2?"#5aa832":"#6fbf3f"}" transform="rotate(${i%2?-12:12} ${x} ${yy})"/>`);
+    if(f==="Tomato")along(4,x=>s+=`<rect x="${x-span/9}" y="${yy-t/2}" width="${span/4.6}" height="${t}" rx="${t/2}" fill="#e0402b"/><rect x="${x-span/14}" y="${yy-t/5}" width="${span/7}" height="${t/2.5}" rx="${t/5}" fill="#f07a5a"/>`);
+    if(f==="Cheese"){s+=`<path d="M${x0} ${yy-t/2} H${x1} V${yy+t/3} `;along(6,(x)=>{s+=`L${x+span/12} ${yy+t/3} L${x} ${yy+t*1.4} `});s+=`L${x0} ${yy+t/3}Z" fill="#f6c431"/>`}
+    if(f==="Red onion")along(7,x=>s+=`<ellipse cx="${x}" cy="${yy}" rx="${span/16}" ry="${t*0.4}" fill="none" stroke="#9b3f8c" stroke-width="${2.2*u}"/>`);
+    if(f==="Peppers")along(6,(x,i)=>s+=`<rect x="${x-span/14}" y="${yy-t*0.35}" width="${span/7}" height="${t*0.7}" rx="${t*0.35}" fill="${i%2?"#3f9b3a":"#e23b2a"}"/>`);
+    if(f==="Jalapeños")along(7,x=>s+=`<circle cx="${x}" cy="${yy}" r="${Math.min(t*0.55,span/16)}" fill="#4c8f2a"/><circle cx="${x}" cy="${yy}" r="${Math.min(t*0.3,span/30)}" fill="#cfe59a"/>`);
+    if(f==="Sweetcorn")along(16,(x,i)=>s+=`<circle cx="${x}" cy="${yy+(i%2?2:-2)*u}" r="${Math.min(t*0.4,4*u)}" fill="#f7cf3c"/>`);
+    if(f==="Coleslaw"){s+=`<rect x="${x0}" y="${yy-t/2}" width="${span}" height="${t}" rx="${t/2}" fill="#f3ecd6"/>`;along(18,(x,i)=>s+=`<rect x="${x}" y="${yy-1.5*u+(i%3-1)*2*u}" width="${8*u}" height="${2*u}" fill="${i%2?"#ee8a2c":"#9cc25c"}" transform="rotate(${(i%5-2)*18} ${x} ${yy})"/>`)}
+    if(f==="Cucumber")along(6,x=>s+=`<ellipse cx="${x}" cy="${yy}" rx="${span/13}" ry="${t*0.45}" fill="#e6f2c6" stroke="#3d8a2f" stroke-width="${2*u}"/>`);
+    if(f==="Stuffing")along(12,(x,i)=>s+=`<circle cx="${x}" cy="${yy+(i%2?1:-1)*t*0.15}" r="${t*0.5}" fill="${i%3?"#9a6a3a":"#7a5028"}"/>`);
+    if(f==="Bacon"){let d=`M${x0} ${yy}`;along(10,(x,i)=>d+=` Q${x-span/40} ${yy+(i%2?t*0.6:-t*0.6)} ${x+span/20} ${yy}`);s+=`<path d="${d}" fill="none" stroke="#c4475a" stroke-width="${t*0.8}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f2b8b0" stroke-width="${t*0.25}" stroke-linecap="round"/>`}
+    out+=s;y-=t});
+  // chicken
+  const ch=24*u,[cc,cd]=CHK[o.chicken]||CHK["Plain fillet"],cy0=y-ch;let ck="";
+  if(o.chicken==="Tenders")along(4,(x,i)=>ck+=`<rect x="${x-span/9}" y="${cy0+(i%2?3:0)*u}" width="${span/4.3}" height="${ch-3*u}" rx="${ch/2.4}" fill="${cc}" stroke="${cd}" stroke-width="${1.5*u}" transform="rotate(${i%2?3:-3} ${x} ${cy0+ch/2})"/>`);
+  else if(o.chicken==="Roast breast")along(5,(x,i)=>ck+=`<rect x="${x-span/9.5}" y="${cy0+ch*0.25}" width="${span/4.8}" height="${ch*0.7}" rx="${4*u}" fill="${cc}" stroke="${cd}" stroke-width="${2*u}"/>`);
+  else{ck+=`<rect x="${x0+4*u}" y="${cy0}" width="${span-8*u}" height="${ch}" rx="${ch/2}" fill="${cc}" stroke="${cd}" stroke-width="${1.5*u}"/>`;
+    const n=o.chicken==="Southern fried"?40:24;for(let i=0;i<n;i++)ck+=`<circle cx="${x0+10*u+rnd()*(span-20*u)}" cy="${cy0+4*u+rnd()*(ch-8*u)}" r="${(o.chicken==="Southern fried"?2.6:1.6)*u}" fill="${cd}" opacity=".55"/>`;
+    if(o.chicken==="Cajun"||o.chicken==="Spicy fillet")for(let i=0;i<18;i++)ck+=`<circle cx="${x0+10*u+rnd()*(span-20*u)}" cy="${cy0+4*u+rnd()*(ch-8*u)}" r="${1.2*u}" fill="#5a1a08"/>`}
+  out+=ck;y=cy0;
+  // sauces drip over the chicken
+  o.sauces.filter(x=>x!=="Butter").forEach((sname,si)=>{const c=SAU[sname]||"#fff";const n=7;for(let i=0;i<n;i++){const x=x0+span*((i+0.5+si*0.37)%n)/n,len=(8+rnd()*12)*u;
+    out+=`<path d="M${x-5*u} ${y+2*u} q5 ${len} ${10*u} 0z" fill="${c}" stroke="rgba(0,0,0,.08)" stroke-width="1"/>`}
+    out+=`<path d="M${x0+8*u} ${y+1*u} H${x1-8*u}" stroke="${c}" stroke-width="${4*u}" stroke-linecap="round"/>`});
+  // buns
+  const topY=y-2*u,bun=(c)=>tst?`color-mix(in srgb,${c} 80%,#3a1a00)`:c;
+  let top=`<path d="M${cx-rw*1.02} ${topY} q0 -${topH} ${rw*1.02} -${topH+4*u} q${rw*1.02} 4 ${rw*1.02} ${topH+4*u}z" fill="${bun(bc)}"/>
+  <path d="M${cx-rw*0.88} ${topY-6*u} q0 -${topH*0.8} ${rw*0.88} -${topH*0.86}" fill="none" stroke="rgba(255,240,200,.45)" stroke-width="${5*u}" stroke-linecap="round"/>`;
+  [-.45,0,.45].forEach(f=>top+=`<path d="M${cx+f*rw-12*u} ${topY-topH*0.72} l${24*u} -${10*u}" stroke="${bd}" stroke-width="${4*u}" stroke-linecap="round"/>`);
+  if(tst)[-.6,-.3,0,.3,.6].forEach(f=>top+=`<path d="M${cx+f*rw-14*u} ${topY-topH*0.35} l${28*u} -${topH*0.35}" stroke="#4a2408" stroke-width="${3*u}" opacity=".45" stroke-linecap="round"/>`);
+  return `<svg viewBox="0 0 ${W} ${H}" ${label?`role="img" aria-label="${esc(label)}"`:`aria-hidden="true"`}>
+  <ellipse cx="${cx}" cy="${baseY+botH+8*u}" rx="${rw*1.05}" ry="${9*u}" fill="var(--line)"/>
+  <path d="M${cx-rw} ${baseY} q0 ${botH} ${rw*0.3} ${botH} h${rw*1.4} q${rw*0.3} 0 ${rw*0.3}-${botH}z" fill="${bun(bc)}"/>
+  <path d="M${cx-rw} ${baseY} h${rw*2}" stroke="${bd}" stroke-width="${3*u}"/>
+  ${out}${top}</svg>`}
+const fig=$("fig");
+function drawRoll(){const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;fig.innerHTML=rollSVG(state.o,W,H,"Your roll: "+orderText(state.o));$("tot").textContent=avg(state.s).toFixed(1)}
+const ro=new ResizeObserver(drawRoll);ro.observe(fig);
+
+const SORTS=[["score","Top shops"],["value","Best value"],["recent","Newest reviews"]];
+function renderTabs(){$("tabs").innerHTML=SORTS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${state.sort===k}">${l}</button>`).join("")}
+$("tabs").addEventListener("click",e=>{const k=e.target.dataset.k;if(k){state.sort=k;renderTabs();render()}});
+renderTabs();
+
+function renderWelcome(){const el=$("welcome");let off=false;try{off=localStorage.getItem("crr_welcome_off")==="1"}catch(e){}
+  const mineN=state.rolls.filter(x=>!state.db||x.by===state.me).length;
+  if(off||mineN||(state.db&&!state.me)||(state.db&&!state.rollsReady)){el.hidden=true;return}
+  const gs=allGroups(),people=new Set(state.rolls.map(x=>x.by).filter(Boolean)).size;
+  const top=gs.filter(g=>g.n>=MINREV).sort((a,b)=>b.v-a.v).concat(gs.filter(g=>g.n<MINREV).sort((a,b)=>b.v-a.v)).slice(0,3);
+  el.hidden=false;
+  el.innerHTML=`<button type="button" class="spx" id="wx" aria-label="Hide this welcome">×</button>
+    <div><h2>Welcome. Rate your first roll.</h2>
+      <p>Score the chicken rolls you eat, find the best one near you, and see whose taste you trust.</p>
+      <p class="meta">${state.rolls.length?`${state.rolls.length} roll${state.rolls.length===1?"":"s"} rated${people>1?` by ${people} people`:""} at ${gs.length} shop${gs.length===1?"":"s"} so far.`:"No rolls rated yet. Yours could be the first."}</p>
+      <div class="btns"><button type="button" class="go" id="wgo">Rate your first roll</button><button type="button" id="wquick">Quick rate</button></div></div>
+    ${top.length?`<div><p class="wt">Top rolls right now</p><ol>${top.map((g,i)=>`<li><span class="rk">${i+1}</span><span><a href="#shop-${esc(g.id)}">${esc(g.name)}</a><span class="meta" style="display:block">${esc(g.town||"")}</span></span><span class="sc">${g.v.toFixed(1)}</span></li>`).join("")}</ol></div>`:""}`;
+  const go=q=>{setMode(q);$("rh").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("shop").focus({preventScroll:true}),400)};
+  $("wgo").onclick=()=>go(false);$("wquick").onclick=()=>go(true);
+  $("wx").onclick=()=>{el.hidden=true;try{localStorage.setItem("crr_welcome_off","1")}catch(e){}}}
+function render(){renderWelcome();
+  GCACHE=null;drawMap();
+  if(!state.rolls.length){$("legend").textContent="";$("list").innerHTML=`<li class="empty"><b>No rolls rated yet</b>Rate your first chicken roll and it'll show up here.</li>`;return}
+  const fl=filteredRolls(),fon=filtersOn();$("fclear").hidden=!fon;
+  if(fon&&!fl.length){$("legend").textContent="";$("list").innerHTML=`<li class="empty"><b>Nothing matches those filters</b>Try a wider area or clear the filters.</li>`;updateBadges();return}
+  if(state.sort==="recent"){$("legend").textContent="Every review, newest first.";
+    $("list").innerHTML=fl.sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>itemHTML(x,"")).join("");return}
+  const key=state.sort==="value"?(g=>g.val):(g=>g.v);
+  const gs=(fon?groupsFrom(fl):allGroups()).sort((a,b)=>key(b)-key(a)||b.n-a.n);updateBadges();
+  const ranked=gs.filter(g=>g.n>=MINREV),fresh=gs.filter(g=>g.n<MINREV);
+  $("legend").textContent=state.sort==="value"?`Shops ranked by average value score. A shop needs ${MINREV} reviews to be ranked.`:`Shops ranked by average score. A shop needs ${MINREV} reviews to be ranked.`;
+  $("list").innerHTML=(ranked.length?ranked.map((g,i)=>shopRow(g,i+1)).join(""):`<li class="empty"><b>No shop has ${MINREV} reviews yet</b>Once a shop has ${MINREV}, it gets a rank here.</li>`)+
+    (fresh.length?`<li class="subhead">Needs more reviews</li>`+fresh.map(g=>shopRow(g,"")).join(""):"");
+}
+function shopRow(g,rank){const v=state.sort==="value"?g.val:g.v;
+  const meta=[[g.street,g.town].filter(Boolean).join(", "),`${g.n} review${g.n===1?"":"s"}`,g.price?"avg €"+g.price.toFixed(2):""].filter(Boolean).map(esc).join(" · ");
+  return `<li class="it shoprow"><div class="rk">${rank}</div><div><a class="nm stretch" href="#shop-${esc((groupOf(g.rs[0].id)||g).id)}">${esc(g.name)}</a><div class="meta">${meta}</div>
+    <div class="bars">${GROUPS.map(([gn,cs])=>{const keys=cs.filter(c=>!c[3]).map(c=>c[0]);const vals=g.rs.map(x=>avgOf(x.scores,keys)).filter(z=>z>0);const a=vals.length?vals.reduce((p,q)=>p+q,0)/vals.length:0;return `<div class="bar" title="${gn}: ${a.toFixed(1)}"><i style="width:${a*10}%"></i></div>`}).join("")}</div></div>
+    <div class="sc">${v.toFixed(1)}<small>${state.sort==="value"?"value":"/10"}</small></div></li>`}
+function itemHTML(x,rank){
+    const who=x.by?(state.names[x.by]||""):"";
+    const meta=[[x.street,x.sub].filter(Boolean).join(", "),x.price?"€"+(+x.price).toFixed(2):"",x.at?new Date(x.at).toLocaleDateString():"",x.edited?"edited":""].filter(Boolean).map(esc).concat(who?["by "+whoLink(x.by,who)]:[]).join(" · ");
+    const mine=canRemove(x);const o=cleanOrder(x.order);
+    return `<li class="it${state.hl===x.id?" hl":""}" id="it-${esc(x.id)}"><div class="rk">${rank||""}</div><div><a class="nm" href="#shop-${esc((groupOf(x.id)||{}).id||"")}">${esc(x.shop)}</a><div class="meta">${meta}</div>
+    ${o?`<div class="mini">${rollSVG(o,150,84)}</div><div class="ord">${esc(orderText(o))}</div>`:""}
+    ${isQuick(x.scores)?`<div class="qk">Quick rating</div>`:`<div class="bars">${GROUPS.map(([g,cs])=>{const v=avgOf(x.scores,cs.filter(c=>!c[3]).map(c=>c[0]));return `<div class="bar" title="${g}: ${v.toFixed(1)}"><i style="width:${v*10}%"></i></div>`}).join("")}</div>`}
+    ${num(x.scores&&x.scores.crunch)?`<div class="meta">Crunch: ${crunchWord(x.scores.crunch)}</div>`:""}
+    ${typeof x.maker==="string"&&x.maker?`<div class="meta">Made by ${esc(x.maker)}</div>`:""}
+    ${x.notes?`<div class="note">“${esc(x.notes)}”</div>`:""}
+    ${typeof x.photo==="string"&&/^[0-9a-f]{32}$/.test(x.photo)?`<a class="shot" href="${PHOTO}${x.photo}" target="_blank" rel="noopener"><img src="${PHOTO}${x.photo}" alt="Photo of the roll from ${esc(x.shop)}" loading="lazy"></a>`:""}
+    <div class="links"><a class="gm" href="${esc(gq(x.shop,[x.street,townFor(x)].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">Open in Google Maps ↗</a>${(!state.db||x.by===state.me)?`<button class="x" data-edit="${esc(x.id)}" type="button">Edit</button><button class="x" data-card="${esc(x.id)}" type="button">Roll card</button>`:""}${mine?`<button class="x" data-del="${esc(x.id)}" type="button">Remove</button>`:""}</div></div>
+    <div class="sc">${avg(x.scores).toFixed(1)}<small>/10</small></div></li>`}
+
+document.addEventListener("click",async e=>{
+  const id=e.target.dataset&&e.target.dataset.del;if(!id)return;
+  if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Tap again to remove";return}
+  if(state.db){const x=state.rolls.find(r=>r.id===id);if(!x)return;try{await editDoc("rolls",it=>{delete it[id];return it},x.by);if(x.photo&&state.assets)state.assets.delete(x.photo).catch(()=>{})}catch(err){$("msg").textContent="Couldn't remove that one."}}
+  else{state.rolls=state.rolls.filter(x=>x.id!==id);saveLocal();render()}
+});
+
+// Map of Ireland: zoom, drag, search
+const TOWNS=[["Dublin",53.35,-6.26,0],["Cork",51.90,-8.47,0],["Galway",53.27,-9.05,0],["Limerick",52.66,-8.63,0],["Waterford",52.26,-7.11,0],["Belfast",54.60,-5.93,0],["Derry",54.99,-7.31,0],["Kilkenny",52.65,-7.25],["Sligo",54.27,-8.47,0],["Athlone",53.42,-7.94,0],["Drogheda",53.72,-6.35],["Dundalk",54.00,-6.40],["Wexford",52.34,-6.46],["Tralee",52.27,-9.70],["Killarney",52.06,-9.51],["Ennis",52.84,-8.98],["Letterkenny",54.95,-7.73,0],["Castlebar",53.86,-9.30],["Westport",53.80,-9.52],["Navan",53.65,-6.68],["Mullingar",53.53,-7.34],["Tullamore",53.27,-7.49],["Portlaoise",53.03,-7.30],["Carlow",52.84,-6.93],["Clonmel",52.36,-7.70],["Bray",53.20,-6.10],["Naas",53.22,-6.66],["Swords",53.46,-6.22],["Maynooth",53.38,-6.59],["Wicklow",52.98,-6.04],["Arklow",52.80,-6.16],["Newry",54.18,-6.34],["Armagh",54.35,-6.65],["Lisburn",54.51,-6.04],["Coleraine",55.13,-6.67],["Enniskillen",54.34,-7.64],["Omagh",54.60,-7.30],["Cavan",53.99,-7.36],["Monaghan",54.25,-6.97],["Longford",53.73,-7.80],["Roscommon",53.63,-8.19],["Carrick-on-Shannon",53.95,-8.09],["Nenagh",52.86,-8.20],["Thurles",52.68,-7.81],["Ballina",54.11,-9.15],["Donegal",54.65,-8.11],["Bantry",51.68,-9.45],["Dingle",52.14,-10.27]];
+let ALL=TOWNS.slice();const BIG=new Set(TOWNS.map(t=>t[0]));
+function fillTowns(){$("towns").innerHTML=ALL.map(t=>`<option value="${esc(t[0])}">`).join("")}
+fillTowns();
+const findTown=v=>{v=v.trim().toLowerCase();return ALL.find(t=>t[0].toLowerCase()===v)};
+const map=$("map");let IE=null;state.pin=null;
+const V={k:1,tx:0,ty:0};
+const KX=Math.cos(53.5*Math.PI/180),B={x0:-10.7*KX,x1:-5.35*KX,y0:51.35,y1:55.45};
+function proj(W,H){const p=18,s=Math.min((W-2*p)/(B.x1-B.x0),(H-2*p)/(B.y1-B.y0)),ox=(W-s*(B.x1-B.x0))/2,oy=(H-s*(B.y1-B.y0))/2;
+  return{f:(lon,lat)=>[ox+(lon*KX-B.x0)*s,oy+(B.y1-lat)*s],inv:(x,y)=>[((x-ox)/s+B.x0)/KX,B.y1-(y-oy)/s]}}
+const scr=(P,lon,lat)=>{const[x,y]=P.f(lon,lat);return[x*V.k+V.tx,y*V.k+V.ty]};
+const unscr=(P,x,y)=>P.inv((x-V.tx)/V.k,(y-V.ty)/V.k);
+const near=(lat,lon)=>ALL.reduce((b,t)=>{const d=(t[1]-lat)**2+((t[2]-lon)*KX)**2;return d<b[1]?[t,d]:b},[null,1e9])[0];
+const col=v=>v>=8?"var(--tom)":v>=6?"var(--crust)":"var(--soft)";
+let mapSize="",P0=null;
+function drawMap(){
+  const W=map.clientWidth,H=map.clientHeight;if(!W)return;
+  const sz=W+"x"+H+(IE?"+":"");
+  if(sz!==mapSize){mapSize=sz;P0=proj(W,H);
+    const path=rs=>rs.map(r=>"M"+r.map(c=>P0.f(c[0],c[1]).map(v=>v.toFixed(1)).join(",")).join("L")).join("");
+    map.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><g id="geo"><path d="${IE?path(IE.land)+"Z":""}" fill="var(--land)" stroke="var(--coast)" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${IE?path(IE.inner):""}" fill="none" stroke="var(--coast)" stroke-width="1" stroke-dasharray="3 3" opacity=".8" vector-effect="non-scaling-stroke"/>
+    <path d="${IE&&IE.lakes?path(IE.lakes)+"Z":""}" fill="var(--sea)" stroke="var(--river)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <path d="${IE&&IE.rivers?path(IE.rivers):""}" fill="none" stroke="var(--river)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path class="rd2" d="${IE&&IE.roads?path(IE.roads.filter(r=>r[0]===2).map(r=>r[1])):""}" fill="none" stroke="var(--road2)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path class="rd1" d="${IE&&IE.roads?path(IE.roads.filter(r=>r[0]===1).map(r=>r[1])):""}" fill="none" stroke="var(--road1)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g><g id="ov"></g></svg>`}
+  drawOverlay();
+}
+function drawOverlay(){
+  const g=map.querySelector("#geo"),ov=map.querySelector("#ov");if(!g||!P0)return;
+  const W=map.clientWidth,H=map.clientHeight,P=P0;
+  g.setAttribute("transform",`matrix(${V.k},0,0,${V.k},${V.tx},${V.ty})`);
+  const boxes=[],fits=(x,y,w,h)=>{if(x<2||y<2||x+w>W-2||y+h>H-2)return false;if(boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]))return false;boxes.push([x,y,w,h]);return true};
+  boxes.push([W-64,0,64,170]);
+  if(state.pin){const[px,py]=scr(P,state.pin[1],state.pin[0]);boxes.push([px-16,py-16,96,32])}
+  let lab="";
+  map.classList.toggle("zoomed",V.k>=1.8);
+  if(IE&&IE.lakeNames&&V.k>=2.2)IE.lakeNames.forEach(([n,lat,lon])=>{const[x,y]=scr(P,lon,lat),w=n.length*6.4;if(x>0&&x<W&&fits(x-w/2,y-7,w,13))lab+=`<text x="${x}" y="${y+4}" text-anchor="middle" class="lk">${esc(n)}</text>`});
+  if(IE&&V.k>=1.3&&V.k<6)IE.counties.forEach(([n,lat,lon])=>{const[x,y]=scr(P,lon,lat),w=n.length*7.5;if(fits(x-w/2,y-8,w,14))lab+=`<text x="${x}" y="${y+4}" text-anchor="middle" class="cty">${esc(n)}</text>`});
+  const tiers=[TOWNS.filter(t=>t[3]===0),TOWNS.filter(t=>t[3]!==0),V.k>=4?ALL.filter(t=>!BIG.has(t[0])):[]];
+  const show=[1,2.2,4];
+  tiers.forEach((ts,i)=>{if(V.k<show[i])return;ts.forEach(t=>{const[x,y]=scr(P,t[2],t[1]);if(x<0||y<0||x>W||y>H)return;const w=t[0].length*6.6+8;
+    if(fits(x-3,y-9,w,14))lab+=`<circle cx="${x}" cy="${y}" r="2.5" fill="var(--ink)"/><text x="${x+5}" y="${y+4}" class="twn">${esc(t[0])}</text>`})});
+  const shops=shopGroups().sort((a,b)=>a.v-b.v),pts=shops;
+  const pins=shops.map(g=>{const[px,py]=scr(P,g.lon,g.lat),v=g.v,hl=g.rs.some(x=>x.id===state.hl);
+    const showName=V.k>=5,nm=g.name.length>22?g.name.slice(0,21)+"…":g.name;
+    return `<g class="pin" tabindex="0" data-id="${esc(g.rs[0].id)}" transform="translate(${px.toFixed(1)},${py.toFixed(1)})"><title>${esc(g.name)}${g.town?", "+esc(g.town):""}: ${v.toFixed(1)}/10 from ${g.rs.length} review${g.rs.length===1?"":"s"}</title>
+    <path d="M0 0 L-7 -16 A11 11 0 1 1 7 -16 Z" fill="${col(v)}" stroke="var(--paper)" stroke-width="2"/>
+    <circle cy="-24" r="${hl?13:11}" fill="${col(v)}" stroke="${hl?"var(--ink)":"var(--paper)"}" stroke-width="2"/>
+    <text y="-20" text-anchor="middle" fill="#fff" style="stroke:none;font-size:11px">${v>=10?"10":v.toFixed(1)}</text>
+    ${g.rs.length>1?`<circle cx="10" cy="-33" r="7.5" fill="var(--ink)"/><text x="10" y="-29.5" text-anchor="middle" fill="var(--paper)" style="stroke:none;font-size:10px">${g.rs.length}</text>`:""}
+    ${showName?`<text x="15" y="-20" class="shopn">${esc(nm)}</text>`:""}</g>`}).join("");
+  let mine="";if(state.pin){const[px,py]=scr(P,state.pin[1],state.pin[0]);
+    mine=`<g transform="translate(${px.toFixed(1)},${py.toFixed(1)})" pointer-events="none"><circle r="5" fill="var(--ink)"/><circle r="14" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/><text x="18" y="4" fill="var(--ink)">Your roll</text></g>`}
+  const empty=pts.length||state.pin?"":`<text x="${W/2}" y="${H-16}" text-anchor="middle" fill="var(--soft)">Pins appear here as rolls are rated</text>`;
+  let dots="";SHOPVIS=[];
+  if(SHOPS&&V.k>=SHOPK){const reviewed=new Set(shops.map(g=>g.key)),linked=new Set(shops.filter(g=>g.osm).map(g=>g.osm));const nameAt=V.k>=14;
+    for(let i=0;i<SHOPS.length;i++){const sh=SHOPS[i];const[x,y]=scr(P,sh[1],sh[0]);if(x<-10||y<-10||x>W+10||y>H+10)continue;
+      if(linked.has(sh[6]))continue;
+      if(reviewed.has(skey(sh[2]))&&shops.some(g=>g.key===skey(sh[2])&&Math.abs(g.lat-sh[0])<0.004&&Math.abs(g.lon-sh[1])<0.006))continue;
+      SHOPVIS.push([x,y,i]);const sel=state.shopSel===i;
+      dots+=`<circle class="sd${sel?" hl":""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sel?7:V.k>=8?5:3.5}"/>`;
+      if(nameAt){const nm=sh[2].length>20?sh[2].slice(0,19)+"…":sh[2],w=nm.length*6.4+8;if(fits(x+6,y-7,w,13))dots+=`<text x="${(x+8).toFixed(1)}" y="${(y+4).toFixed(1)}" class="twn">${esc(nm)}</text>`}}}
+  ov.innerHTML=lab+dots+mine+pins+empty;placePop();
+}
+const mro=new ResizeObserver(()=>{mapSize="";drawMap()});mro.observe(map);
+// Shops from OpenStreetMap: [lat, lon, name, kind, street, town]
+let SHOPS=null,SHOPVIS=[];const SHOPK=3;state.shopSel=null;
+const KIND={c:"Convenience shop",d:"Deli",s:"Supermarket",f:"Petrol station shop"};
+const skey=n=>String(n||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+// every word typed must appear somewhere in the shop's name, street or town, in any order
+const SHAY=new Map();
+function shopMatch(i,words){if(!words.length)return true;let h=SHAY.get(i);if(h==null){const sh=SHOPS[i];h=" "+skey(sh[2]+" "+(sh[4]||"")+" "+(sh[5]||""))+" ";SHAY.set(i,h)}
+  return words.every(w=>h.includes(" "+w))}
+const groupMatch=(g,words)=>{const h=" "+skey(g.name+" "+(g.street||"")+" "+(g.town||""))+" ";return words.every(w=>h.includes(" "+w))};
+const communityShops=()=>allGroups().filter(g=>!g.osm&&num(g.lat)&&num(g.lon));
+fetch("shops.json").then(r=>r.json()).then(d=>{SHOPS=Array.isArray(d)?d.filter(x=>Array.isArray(x)&&num(x[0])&&num(x[1])&&typeof x[2]==="string"):null;indexShops();if(state.shopRef==null&&!$("shop").value)unlinkShop();if(state.rolls.length)render();else drawOverlay()}).catch(()=>{});
+function shopAt(x,y){let best=null,bd=16*16;for(const[sx,sy,i]of SHOPVIS){const d=(sx-x)**2+(sy-y)**2;if(d<bd){bd=d;best=i}}return best}
+function openShop(i){state.shopSel=i;const sh=SHOPS[i];$("spn").textContent=sh[2];
+  $("spa").textContent=[KIND[sh[3]]||"Shop",[sh[4],sh[5]].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  const oh=hoursState(sh[7]);$("spr").innerHTML=(oh?`<span class="hours ${oh.open?"open":"shut"}">${oh.open?"Open now":"Closed now"}</span> · `:"")+"No reviews yet. Be the first.";
+  $("spg").href=gq(sh[2],[sh[4],sh[5]||townFor({lat:sh[0],lon:sh[1]})].filter(Boolean).join(", "));
+  $("spop").hidden=false;drawOverlay()}
+function closeShop(){state.shopSel=null;$("spop").hidden=true;drawOverlay()}
+function placePop(){const pop=$("spop");if(state.shopSel==null||!SHOPS||!P0){pop.hidden=true;return}
+  const sh=SHOPS[state.shopSel],[x,y]=scr(P0,sh[1],sh[0]),W=map.clientWidth,H=map.clientHeight;
+  if(x<0||y<0||x>W||y>H){pop.style.visibility="hidden";return}pop.style.visibility="";
+  const pw=pop.offsetWidth||240,ph=pop.offsetHeight||130;let left=Math.min(Math.max(10,x-pw/2),W-pw-10),top=y-ph-14;if(top<10)top=y+14;
+  pop.style.left=left+"px";pop.style.top=Math.min(top,H-ph-10)+"px"}
+$("spx").addEventListener("click",closeShop);
+$("sprev").addEventListener("click",()=>{const i=state.shopSel,sh=SHOPS[i];if(!sh)return;
+  linkShop(i);closeShop();
+  const f=$("shop");f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>f.focus({preventScroll:true}),400);
+  $("msg").textContent=`Reviewing ${sh[2]}. Fill in your roll and scores below.`});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.shopSel!=null)closeShop()});
+
+// Shop box: suggest real shops nearby, and tie the review to the one picked
+state.shopRef=null;const OSMIDX=new Map();
+function indexShops(){GCACHE=null;OSMIDX.clear();if(SHOPS)SHOPS.forEach((sh,i)=>{if(typeof sh[6]==="string")OSMIDX.set(sh[6],i)})}
+const shopLine=sh=>[KIND[sh[3]]||"Shop",[sh[4],sh[5]].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+const km=(a,b,c,d)=>Math.hypot((a-c)*111,(b-d)*111*KX);
+function linkShop(i){const sh=SHOPS&&SHOPS[i];if(!sh)return;state.shopRef=i;state.custom=null;state.newShop=false;
+  $("shop").value=sh[2];const t=townFor({lat:sh[0],lon:sh[1]});$("sub").value=sh[5]||t||"";
+  setPin(sh[0],sh[1],sh[2]);gmaps();hideSug();
+  $("shoplink").className="where linked";$("shoplink").innerHTML=`<b>✓ Linked:</b> ${esc(sh[2])}, ${esc([sh[4],sh[5]||t].filter(Boolean).join(", ")||"on the map")} <button type="button" class="x" id="unlink">Not this shop</button>`;
+  $("unlink").onclick=()=>{unlinkShop();$("shop").focus();showSug()}}
+function linkCustom(g){hideSug();state.shopRef=null;state.newShop=false;state.custom=g.id;state.customName=g.name;$("shop").value=g.name;if(g.town)$("sub").value=g.town;setPin(g.lat,g.lon,g.name);
+  $("shoplink").className="where linked";$("shoplink").innerHTML=`<b>✓ Linked:</b> ${esc(g.name)}${g.town?", "+esc(g.town):""} (added by the community) <button type="button" class="x" id="unlink">Not this shop</button>`;
+  $("unlink").onclick=()=>{unlinkShop();$("shop").focus();showSug()}}
+function startNewShop(){const name=$("shop").value.trim();if(!name)return;hideSug();state.shopRef=null;state.custom=null;state.newShop=true;newShopMsg();
+  const t=findTown($("sub").value);if(state.pinExact&&state.pin)zoomTo(state.pin[0],state.pin[1],16);else if(t)zoomTo(t[1],t[2],14);else if(state.pin)zoomTo(state.pin[0],state.pin[1],14);
+  $("map").scrollIntoView({behavior:"smooth",block:"center"})}
+function newShopMsg(){const name=$("shop").value.trim();$("shoplink").className="where linked";
+  $("shoplink").innerHTML=(state.pinExact?`<b>✓ New shop:</b> ${esc(name)}, pinned on the map. Everyone will see it once you save.`:`<b>New shop:</b> ${esc(name)}. Now zoom in on the map and tap exactly where it is.`)+` <button type="button" class="x" id="unlink">Cancel</button>`;
+  $("unlink").onclick=()=>{unlinkShop();$("shop").focus();showSug()}}
+function unlinkShop(){state.shopRef=null;state.custom=null;state.newShop=false;$("shoplink").className="where";$("shoplink").textContent=SHOPS?"Pick your shop from the list so its reviews stay together.":""}
+function refPoint(){if(state.pin)return state.pin;const t=findTown($("sub").value);if(t)return[t[1],t[2]];
+  if(V.k>=3&&P0){const[lon,lat]=unscr(P0,map.clientWidth/2,map.clientHeight/2);return[lat,lon]}return null}
+let sugIdx=-1,sugList=[];
+function showSug(){const ul=$("shopsug");if(!SHOPS){hideSug();return}
+  const q=skey($("shop").value),rp=refPoint();if(q.length<2&&!rp){hideSug();return}
+  const words=q?q.split(" "):[];let c=[];for(let i=0;i<SHOPS.length;i++){const sh=SHOPS[i];if(!shopMatch(i,words))continue;const d=rp?km(rp[0],rp[1],sh[0],sh[1]):0;if(rp&&!q&&d>8)continue;c.push([d,i])}
+  let all=c.map(([d,i])=>({d,i,nm:SHOPS[i][2]}));
+  communityShops().forEach(g=>{if(!groupMatch(g,words))return;const d=rp?km(rp[0],rp[1],g.lat,g.lon):0;if(rp&&!q&&d>8)return;all.push({d,g,nm:g.name})});
+  all.sort((a,b)=>a.d-b.d||a.nm.localeCompare(b.nm));sugList=all.slice(0,8);sugIdx=-1;
+  const typed=$("shop").value.trim(),dist=d=>rp?`<em>${d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</em>`:"";
+  ul.innerHTML=sugList.map((it,n)=>it.g?`<li role="option" class="cm" id="sg${n}" data-g="${esc(it.g.id)}" aria-selected="false"><b>${esc(it.g.name)}</b><span>${esc([it.g.street,it.g.town].filter(Boolean).join(", ")||"pinned on the map")}</span>${dist(it.d)}</li>`
+      :`<li role="option" id="sg${n}" data-i="${it.i}" aria-selected="false"><b>${esc(SHOPS[it.i][2])}</b><span>${esc(shopLine(SHOPS[it.i]))}</span>${dist(it.d)}</li>`).join("")
+    +(typed.length>=2?`<li role="option" class="add" id="sg${sugList.length}" data-new="1" aria-selected="false"><b>+ Add “${esc(typed)}” as a new shop</b><span>Not in the list? Add it and pin it on the map.</span></li>`:"");
+  if(!ul.innerHTML)ul.innerHTML=`<li class="none">Keep typing the shop's name.</li>`;
+  ul.hidden=false;$("shop").setAttribute("aria-expanded","true")}
+function hideSug(){$("shopsug").hidden=true;$("shop").setAttribute("aria-expanded","false");$("shop").removeAttribute("aria-activedescendant");sugIdx=-1}
+const SUGSEL="li[data-i],li[data-g],li[data-new]";
+function pickSug(li){if(!li)return;if(li.dataset.new)startNewShop();else if(li.dataset.g){const g=allGroups().find(x=>x.id===li.dataset.g);if(g)linkCustom(g)}else linkShop(+li.dataset.i)}
+function moveSug(n){const lis=[...$("shopsug").querySelectorAll(SUGSEL)];if(!lis.length)return;sugIdx=(sugIdx+n+lis.length)%lis.length;
+  lis.forEach((li,k)=>li.setAttribute("aria-selected",k===sugIdx?"true":"false"));$("shop").setAttribute("aria-activedescendant","sg"+sugIdx);lis[sugIdx].scrollIntoView({block:"nearest"})}
+$("shop").addEventListener("input",()=>{const v=$("shop").value.trim();if((state.shopRef!=null&&v!==SHOPS[state.shopRef][2])||(state.custom&&v!==state.customName)||state.newShop)unlinkShop();showSug()});
+$("shop").addEventListener("focus",()=>{if(state.shopRef==null&&!state.custom&&!state.newShop)showSug()});
+$("shop").addEventListener("blur",()=>setTimeout(hideSug,180));
+$("shop").addEventListener("keydown",e=>{if($("shopsug").hidden)return;
+  if(e.key==="ArrowDown"){e.preventDefault();moveSug(1)}else if(e.key==="ArrowUp"){e.preventDefault();moveSug(-1)}
+  else if(e.key==="Enter"&&sugIdx>=0){e.preventDefault();pickSug($("shopsug").querySelectorAll(SUGSEL)[sugIdx])}
+  else if(e.key==="Escape")hideSug()});
+$("shopsug").addEventListener("mousedown",e=>e.preventDefault());
+$("shopsug").addEventListener("click",e=>pickSug(e.target.closest(SUGSEL)));
+fetch("ie.json").then(r=>r.json()).then(d=>{IE=d;REGION.clear();fillCounties();const have=new Set(TOWNS.map(t=>t[0]));ALL=TOWNS.concat(d.towns.filter(t=>!have.has(t[0])));fillTowns();mapSize="";drawMap()}).catch(()=>{});
+
+// One pin per shop: reviews with the same shop name within about 400 m are grouped
+const MINREV=2;
+function hash36(t){let h=5381;for(const c of t)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)}
+let GCACHE=null,GBYROLL=null;
+function allGroups(){if(GCACHE)return GCACHE.slice();const gs=groupsFrom(state.rolls);GCACHE=gs;GBYROLL=new Map();gs.forEach(g=>g.rs.forEach(x=>GBYROLL.set(x.id,g)));return gs.slice()}
+function groupsFrom(list){const gs=[];
+  [...list].sort((a,b)=>(b.at||0)-(a.at||0)).forEach(x=>{const loc=num(x.lat)&&num(x.lon);
+    if(typeof x.osm==="string"&&x.osm){const g=gs.find(g=>g.osm===x.osm);const si=OSMIDX.get(x.osm),sh=si!=null?SHOPS[si]:null;
+      if(g){g.rs.push(x);return}
+      gs.push({osm:x.osm,id:x.osm.replace(/[^a-z0-9]/gi,""),key:"osm:"+x.osm,name:sh?sh[2]:String(x.shop||"Shop"),street:sh?sh[4]:(x.street||""),town:(sh&&sh[5])||x.sub||"",kind:sh?sh[3]:"",si,lat:sh?sh[0]:(loc?x.lat:null),lon:sh?sh[1]:(loc?x.lon:null),rs:[x]});return}
+    const key=String(x.shop||"").trim().toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const g=gs.find(g=>!g.osm&&g.key===key&&(loc&&num(g.lat)?Math.abs(g.lat-x.lat)<0.004&&Math.abs(g.lon-x.lon)<0.006:!loc&&!num(g.lat)&&skey(g.town)===skey(x.sub)));
+    if(g){g.rs.push(x);return}
+    gs.push({key,id:"x"+hash36(key+"|"+(loc?x.lat.toFixed(3)+","+x.lon.toFixed(3):skey(x.sub))),name:String(x.shop||"Shop"),street:x.street||"",town:x.sub||"",kind:"",lat:loc?x.lat:null,lon:loc?x.lon:null,rs:[x]})});
+  gs.forEach(g=>{const n=g.rs.length;g.n=n;g.v=g.rs.reduce((a,x)=>a+avg(x.scores),0)/n;
+    const vs=g.rs.map(x=>x.scores&&x.scores.value).filter(num);g.val=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:0;
+    const ps=g.rs.map(x=>+x.price).filter(v=>v>0&&v<100);g.price=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null;
+    g.last=Math.max(...g.rs.map(x=>x.at||0));g.photos=g.rs.filter(hasPhoto).map(x=>x.photo)});
+  return gs}
+function shopGroups(){return allGroups().filter(g=>num(g.lat)&&num(g.lon))}
+const groupOf=id=>{allGroups();return GBYROLL.get(id)};
+function clampV(){const W=map.clientWidth,H=map.clientHeight;V.k=Math.max(1,Math.min(60,V.k));
+  V.tx=Math.min(W*0.5,Math.max(W*0.5-W*V.k,V.tx));V.ty=Math.min(H*0.5,Math.max(H*0.5-H*V.k,V.ty));if(V.k===1){V.tx=0;V.ty=0}}
+function zoomAt(f,x,y){const k=Math.max(1,Math.min(60,V.k*f)),r=k/V.k;V.tx=x-(x-V.tx)*r;V.ty=y-(y-V.ty)*r;V.k=k;clampV();drawOverlay()}
+function zoomTo(lat,lon,k){if(!P0)return;const[x,y]=P0.f(lon,lat);V.k=k;V.tx=map.clientWidth/2-x*k;V.ty=map.clientHeight/2-y*k;clampV();drawOverlay()}
+$("zin").addEventListener("click",()=>zoomAt(2,map.clientWidth/2,map.clientHeight/2));
+$("zout").addEventListener("click",()=>zoomAt(.5,map.clientWidth/2,map.clientHeight/2));
+$("zfit").addEventListener("click",()=>{V.k=1;V.tx=0;V.ty=0;drawOverlay()});
+map.addEventListener("wheel",e=>{e.preventDefault();const r=map.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const ptrs=new Map();let gest=null;
+map.addEventListener("pointerdown",e=>{const r=map.getBoundingClientRect();ptrs.set(e.pointerId,[e.clientX-r.left,e.clientY-r.top]);
+  if(ptrs.size===1)gest={x:e.clientX,y:e.clientY,moved:false,pin:e.target.closest&&e.target.closest(".pin"),tx:V.tx,ty:V.ty};
+  else{gest&&(gest.moved=true);const[a,b]=[...ptrs.values()];gest.d=Math.hypot(a[0]-b[0],a[1]-b[1])}
+  try{map.setPointerCapture(e.pointerId)}catch(_){}});
+map.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId)||!gest)return;const r=map.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top],old=ptrs.get(e.pointerId);ptrs.set(e.pointerId,p);
+  if(ptrs.size===1){if(Math.hypot(e.clientX-gest.x,e.clientY-gest.y)>6)gest.moved=true;if(gest.moved){V.tx+=p[0]-old[0];V.ty+=p[1]-old[1];clampV();drawOverlay()}}
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gest.d){zoomAt(d/gest.d,(a[0]+b[0])/2,(a[1]+b[1])/2)}gest.d=d}});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
+  if(ptrs.size===0&&gest&&!gest.moved&&e.type==="pointerup"){if(gest.pin)openGroupOf(gest.pin.dataset.id);else tapMap(p[0],p[1])}
+  if(ptrs.size===0)gest=null;else if(gest)gest.d=0}
+map.addEventListener("pointerup",endPtr);map.addEventListener("pointercancel",endPtr);
+map.addEventListener("dblclick",e=>{e.preventDefault()});
+function tapMap(x,y){if(!P0)return;
+  if(state.newShop&&$("v-review").hidden===false){const[lon,lat]=unscr(P0,x,y);if(lat<51.3||lat>55.5||lon<-10.8||lon>-5.3)return;
+    const t=near(lat,lon);if(!$("sub").value.trim()&&t)$("sub").value=t[0];setPin(lat,lon,$("shop").value.trim()||"new shop");state.pinExact=true;newShopMsg();
+    if(V.k<10)$("where").innerHTML+=" Zoom in further to place it exactly.";return}
+  const si=shopAt(x,y);if(si!=null){openShop(si);return}if(state.shopSel!=null){closeShop();return}const[lon,lat]=unscr(P0,x,y);
+  if(lat<51.3||lat>55.5||lon<-10.8||lon>-5.3)return;
+  const t=near(lat,lon);if(!$("sub").value.trim()&&t)$("sub").value=t[0];
+  setPin(lat,lon,"near "+(t?t[0]:"here"))}
+function setPin(lat,lon,label){state.pin=[+lat.toFixed(5),+lon.toFixed(5)];$("where").innerHTML=`Pinned: <b>${esc(label)}</b>. Zoom in on the map and tap to fine-tune.`;drawOverlay();gmaps()}
+function clearPin(){state.pin=null;state.pinExact=false;$("where").textContent="Pick a town, or zoom in on the map and tap the exact spot.";drawOverlay()}
+$("sub").addEventListener("change",()=>{const t=findTown($("sub").value);if(t){setPin(t[1],t[2],t[0]);zoomTo(t[1],t[2],8)}});
+let lastFind="";
+function findPlace(){const v=$("find").value.trim();if(v===lastFind)return;lastFind=v;if(!v){$("findmsg").textContent="";return}
+  const t=findTown(v);if(t){zoomTo(t[1],t[2],10);$("findmsg").textContent="";return}
+  const words=skey(v).split(" ").filter(Boolean);let hits=[];
+  if(SHOPS&&words.length)for(let i=0;i<SHOPS.length;i++)if(shopMatch(i,words))hits.push(i);
+  if(hits.length){let c=null;try{if(P0)c=unscr(P0,map.clientWidth/2,map.clientHeight/2)}catch(e){}
+    if(c)hits.sort((a,b)=>km(c[1],c[0],SHOPS[a][0],SHOPS[a][1])-km(c[1],c[0],SHOPS[b][0],SHOPS[b][1]));
+    const i=hits[0],sh=SHOPS[i];zoomTo(sh[0],sh[1],18);openShop(i);
+    $("findmsg").textContent=hits.length>1?`${hits.length} shops match. Showing the nearest: ${sh[2]}${sh[5]?", "+sh[5]:""}. Add a town to narrow it down.`:"";return}
+  const cg=words.length?communityShops().filter(g=>groupMatch(g,words)):[];
+  if(cg.length){const g=cg[0];zoomTo(g.lat,g.lon,18);$("findmsg").textContent=`Found ${g.name}${g.town?", "+g.town:""} (added by the community). Tap its pin for its page.`;return}
+  $("findmsg").textContent=SHOPS?"No town or shop by that name. Try the town on its own.":"Shops are still loading. Try again in a moment."}
+$("find").addEventListener("change",findPlace);
+$("find").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lastFind="";findPlace()}});
+function openGroupOf(id){const g=groupOf(id);if(g)location.hash="#shop-"+g.id}
+function selectRoll(id){state.hl=id;render();const el=document.getElementById("it-"+id);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}
+map.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest(".pin");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openGroupOf(g.dataset.id)}});
+// Google Maps links
+const gq=(shop,town)=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([shop,town,"Ireland"].filter(Boolean).join(", "));
+function townFor(x){if(x.sub)return x.sub;if(typeof x.lat==="number"){const t=near(x.lat,x.lon);return t?t[0]:""}return""}
+function gmaps(){const s=$("shop").value.trim(),a=$("gm");if(!s){a.hidden=true;return}a.hidden=false;a.href=gq(s,$("sub").value.trim()||(state.pin?townFor({lat:state.pin[0],lon:state.pin[1]}):""))}
+$("shop").addEventListener("input",gmaps);$("sub").addEventListener("input",gmaps);
+
+// Photos
+state.assets=null;state.blob=null;
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",0.85));if(b)return b}catch(e){}
+  return file.size<20e6?file:null}
+function clearPhoto(){state.blob=null;state.keepPhoto=null;const p=$("prev");if(p.src.startsWith("blob:"))URL.revokeObjectURL(p.src);p.removeAttribute("src");p.hidden=true;$("drop").classList.remove("has");$("phx").hidden=true;$("photo").value=""}
+$("photo").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!f.type.startsWith("image/")){$("msg").textContent="That file isn't a photo.";return}
+  $("dropt").textContent="Preparing photo…";const b=await shrink(f);$("dropt").textContent="Add a photo of the roll";
+  if(!b){$("msg").textContent="That photo is too big. Try a smaller one.";return}
+  clearPhoto();state.blob=b;const p=$("prev");p.src=URL.createObjectURL(b);p.hidden=false;$("drop").classList.add("has");$("phx").hidden=false;
+});
+$("phx").addEventListener("click",clearPhoto);
+
+function endEdit(){state.editing=null;$("rh").textContent="Rate a roll";$("savebtn").textContent="Save rating";$("cancelEdit").hidden=true;$("clr").hidden=false;$("form").classList.remove("editing")}
+function startEdit(id){const x=state.rolls.find(r=>r.id===id);if(!x)return;
+  if(location.hash&&location.hash!=="#review")location.hash="#review";
+  resetForm();$("msg").textContent="";$("celebrate").hidden=true;state.editing=x.id;
+  $("shop").value=x.shop||"";$("price").value=+x.price>0?x.price:"";$("notes").value=x.notes||"";$("maker").value=typeof x.maker==="string"?x.maker:"";
+  CATS.forEach(([k,,,sc])=>{const v=x.scores&&num(x.scores[k])?x.scores[k]:(sc?5:7);state.s[k]=v;$("r_"+k).value=v;$("o_"+k).textContent=sc?crunchWord(v):v});
+  state.editQuick=isQuick(x.scores);if(state.editQuick){setQ(x.scores.overall);setMode(true)}else{$("tot").textContent=avg(state.s).toFixed(1);setMode(false)}
+  const o=cleanOrder(x.order)||cloneO(ORDER0);state.o=cloneO(o);$("osize").value=o.size;$("osizeo").textContent=sizeWord(o.size);renderChips();drawRoll();$("otext").textContent=orderText(state.o);
+  const g=groupOf(x.id);
+  if(x.osm&&OSMIDX.has(x.osm))linkShop(OSMIDX.get(x.osm));else if(g&&!g.osm&&num(g.lat))linkCustom(g);else if(num(x.lat)&&num(x.lon))setPin(x.lat,x.lon,x.shop);
+  $("sub").value=x.sub||$("sub").value;gmaps();
+  if(hasPhoto(x)){state.keepPhoto=x.photo;const p=$("prev");p.src=PHOTO+x.photo;p.hidden=false;$("drop").classList.add("has");$("phx").hidden=false}
+  $("rh").textContent="Edit your review";$("savebtn").textContent="Save changes";$("cancelEdit").hidden=false;$("clr").hidden=true;$("form").classList.add("editing");
+  setTimeout(()=>$("rh").scrollIntoView({behavior:"smooth",block:"start"}),50)}
+$("cancelEdit").addEventListener("click",()=>{resetForm();$("msg").textContent="Edit cancelled."});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-edit]");if(b)startEdit(b.dataset.edit)});
+state.quick=false;
+function setMode(q){state.quick=q;$("mfull").setAttribute("aria-pressed",String(!q));$("mquick").setAttribute("aria-pressed",String(q));
+  $("yrsec").hidden=q;$("fullrate").hidden=q;$("quickrate").hidden=!q;
+  $("modehint").textContent=q?"Shop, one score, and a photo if you have one. Done in 20 seconds.":"Score every part of the roll. In a hurry? Switch to Quick rate.";
+  if(!q)drawRoll()}
+function setQ(v){$("qscore").value=v;$("qtot").textContent=(+v).toFixed(1)}
+$("qscore").addEventListener("input",e=>setQ(e.target.value));
+$("mquick").addEventListener("click",()=>{if(state.quick)return;setQ(Math.round(avg(state.s)*2)/2);setMode(true);try{localStorage.setItem("crr_mode","quick")}catch(e){}});
+$("mfull").addEventListener("click",()=>{if(!state.quick)return;const v=+$("qscore").value;
+  if(!state.editing||state.editQuick)CATS.forEach(([k,,,sc])=>{if(sc)return;state.s[k]=v;$("r_"+k).value=v;$("o_"+k).textContent=v});$("tot").textContent=avg(state.s).toFixed(1);
+  setMode(false);try{localStorage.setItem("crr_mode","full")}catch(e){}});
+try{if(localStorage.getItem("crr_mode")==="quick")setMode(true)}catch(e){}
+function resetForm(){endEdit();clearPin();unlinkShop();$("gm").hidden=true;clearPhoto();$("form").reset();CATS.forEach(([k,,,sc])=>{const v=sc?5:7;state.s[k]=v;$("r_"+k).value=v;$("o_"+k).textContent=sc?crunchWord(v):v});state.o=cloneO(ORDER0);$("osize").value=5;$("osizeo").textContent=sizeWord(5);renderChips();drawRoll();setQ(7)}
+$("clr").addEventListener("click",()=>{resetForm();$("msg").textContent=""});
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const shop=$("shop").value.trim();if(!shop){$("msg").textContent="Add the shop name first.";return}
+  const rec={shop,sub:$("sub").value.trim(),price:$("price").value?+$("price").value:null,notes:$("notes").value.trim(),scores:{...state.s},order:{...cloneO(state.o),toasted:state.o.toasted.length>0},at:Date.now()};
+  if(state.pin){rec.lat=state.pin[0];rec.lon=state.pin[1]}
+  const mk=$("maker").value.trim().slice(0,40);if(mk)rec.maker=mk;
+  if(state.quick){rec.scores={overall:+$("qscore").value};delete rec.order}
+  if(state.shopRef!=null&&SHOPS){const sh=SHOPS[state.shopRef];rec.osm=sh[6];rec.lat=sh[0];rec.lon=sh[1];if(sh[4])rec.street=sh[4]}
+  if(state.newShop&&!state.pinExact){$("msg").textContent="Tap the map where the new shop is, so everyone can find it.";$("map").scrollIntoView({behavior:"smooth",block:"center"});return}
+  const ed=state.editing?state.rolls.find(r=>r.id===state.editing):null;
+  if(ed){rec.at=ed.at||rec.at;rec.edited=Date.now()}
+  if(!state.blob&&state.keepPhoto)rec.photo=state.keepPhoto;
+  if(state.db){
+    if(!state.me){$("msg").innerHTML=`<button type="button" class="linkbtn" onclick="openAuth('up')">Sign in or create an account</button> to save ratings.`;return}
+    if(!ed&&Object.keys(state.raw.rolls[state.me]||{}).length>=300){$("msg").textContent="You've hit the limit of 300 reviews. Remove an old one to add more.";return}
+    if(state.blob&&state.assets){
+      $("msg").textContent="Uploading photo…";
+      try{const a=await state.assets.upload(state.blob);rec.photo=a.id}
+      catch(err){$("msg").textContent=err&&err.code==="quota_or_state"?"The app's photo storage is full, so the rating wasn't saved. Remove the photo and save it without one.":"The photo didn't upload, so the rating wasn't saved. Try again or remove the photo.";return}
+    }
+    const rid=ed?ed.id:newId();
+    const before=progressNow();
+    try{await editDoc("rolls",it=>{it[rid]=rec;return it});
+      if(ed){if(ed.photo&&ed.photo!==rec.photo&&state.assets)state.assets.delete(ed.photo).catch(()=>{});resetForm();$("msg").textContent="Changes saved."}
+      else{$("msg").textContent="";celebrate(before,{...rec,id:rid,by:state.me});resetForm()}}
+    catch(err){$("msg").textContent=err&&err.code==="permission_denied"?"You can view ratings but not add them here.":err&&err.code==="quota_exceeded"?"Your review storage is full. Remove an old review or shorten its notes, then try again.":"Couldn't save just now. Try again."}
+  }else if(ed){rec.id=ed.id;state.rolls=state.rolls.map(r=>r.id===ed.id?rec:r);saveLocal();render();resetForm();$("msg").textContent="Changes saved on this device."}
+  else{const before=progressNow();rec.id="l"+rec.at;state.rolls.push(rec);saveLocal();render();$("msg").textContent="Saved on this device.";celebrate(before,rec);resetForm()}
+});
+
+function loadLocal(){try{state.rolls=JSON.parse(localStorage.getItem("rolls")||"[]")}catch(e){state.rolls=[]}}
+function saveLocal(){try{localStorage.setItem("rolls",JSON.stringify(state.rolls))}catch(e){}}
+
+// Views
+const VIEWS=["review","profile","swipe","chat","shop"];state.shopId=null;
+function whoLink(uid,label){if(!uid||!state.db)return esc(label);return `<a class="who-l" href="${uid===state.me?"#profile":"#user-"+encodeURIComponent(uid)}">${esc(label)}</a>`}
+$("pback").addEventListener("click",e=>{if(history.length>1){e.preventDefault();history.back()}});
+function route(){const h=location.hash.slice(1);let v=VIEWS.includes(h)&&h!=="shop"?h:"review";
+  state.viewUid=null;if(/^user-.{1,200}$/.test(h)){v="profile";try{state.viewUid=decodeURIComponent(h.slice(5))}catch(e){}}
+  if(/^shop-[a-z0-9]{1,40}$/i.test(h)){v="shop";state.shopId=h.slice(5)}
+  VIEWS.forEach(n=>{$("v-"+n).hidden=n!==v;const a=document.querySelector(`.tabbar a[data-v="${n}"]`);if(!a)return;if(n===v||(v==="shop"&&n==="review"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(v==="shop")renderShopPage();
+  if(v==="review"){mapSize="";drawMap();drawRoll()}
+  if(v==="profile"){if(!state.viewUid||state.viewUid===state.me){state.prevSeen.profile=seenGet("profile");renderProfile();seenSet("profile",Date.now());updateBadges()}else renderProfile();window.scrollTo(0,0)}
+  if(v==="swipe")renderSwipe();
+  if(v==="chat"){state.prevSeen.chat=seenGet("chat");renderFeed();seenSet("chat",Date.now());updateBadges();const f=$("feed");f.scrollTop=f.scrollHeight}
+  window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+// Shop page
+function reviewGroup(g){location.hash="#review";setTimeout(()=>{if(g.si!=null)linkShop(g.si);else if(!g.osm&&num(g.lat))linkCustom(g);else{$("shop").value=g.name;$("sub").value=g.town;if(num(g.lat))setPin(g.lat,g.lon,g.name);gmaps()}
+    const f=$("shop");f.scrollIntoView({block:"center"});$("msg").textContent=`Reviewing ${g.name}. Fill in your roll and scores below.`},60)}
+function renderShopPage(){const el=$("shopv");const g=allGroups().find(g=>g.id===state.shopId);
+  if(!g){el.innerHTML=`<section class="card"><a class="back" href="#review">← Back</a><div class="empty"><b>${state.rolls.length?"Shop not found":"Loading…"}</b>${state.rolls.length?"It may have had its reviews removed.":""}</div></section>`;return}
+  const where=[g.street,g.town||(num(g.lat)?townFor(g):"")].filter(Boolean).join(", ");
+  const rank=(()=>{if(g.n<MINREV)return"";const r=allGroups().filter(x=>x.n>=MINREV).sort((a,b)=>b.v-a.v||b.n-a.n);return "#"+(r.findIndex(x=>x.id===g.id)+1)+" of "+r.length+" ranked shops"})();
+  const cats=CATS.filter(c=>!c[3]).map(([k,l])=>{const vals=g.rs.map(x=>x.scores&&x.scores[k]).filter(num);const a=vals.length?vals.reduce((p,q)=>p+q,0)/vals.length:null;return [l,a]}).filter(c=>c[1]!=null);
+  const cr=g.rs.map(x=>x.scores&&x.scores.crunch).filter(num),crunch=cr.length?crunchWord(cr.reduce((a,b)=>a+b,0)/cr.length):"";
+  const orders={};g.rs.forEach(x=>{const o=cleanOrder(x.order);if(o)orders[o.chicken]=(orders[o.chicken]||0)+1});const fav=Object.entries(orders).sort((a,b)=>b[1]-a[1])[0];
+  const stats=[[g.n,`review${g.n===1?"":"s"}`],[g.price?"€"+g.price.toFixed(2):"–","average price"],[crunch||"–","typical crunch"],[fav?fav[0]:"–","most ordered"]];
+  el.innerHTML=`<section class="card shopcard"><a class="back" href="#review">← Back</a>
+    <div class="shophead"><div><h2>${esc(g.name)}</h2><p class="meta">${esc([g.kind?KIND[g.kind]:"",where].filter(Boolean).join(" · "))}</p>${(()=>{const h=g.si!=null?SHOPS[g.si][7]:null,o=hoursState(h);return o?`<p class="meta"><span class="hours ${o.open?"open":"shut"}">${o.open?"Open now":"Closed now"}</span> · ${esc(h)}</p>`:""})()}${rank?`<p class="rankline">${esc(rank)}</p>`:`<p class="meta">Needs ${MINREV-g.n} more review${MINREV-g.n===1?"":"s"} to be ranked.</p>`}</div>
+      <div class="big"><b>${g.v.toFixed(1)}</b><span>out of 10</span></div></div>
+    <div class="stats">${stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+    <h3 class="sh3">Scores</h3>
+    <div class="catgrid">${cats.map(([l,a])=>`<div class="cat"><span>${esc(l)}</span><div class="bar"><i style="width:${a*10}%"></i></div><b>${a.toFixed(1)}</b></div>`).join("")}</div>
+    ${whatToGet(g)}${makersHTML(g)}
+    ${g.photos.length?`<h3 class="sh3">Photos</h3><div class="pgrid">${g.photos.map(id=>`<a href="${PHOTO}${id}" target="_blank" rel="noopener"><img src="${PHOTO}${id}" alt="Photo of a roll from ${esc(g.name)}" loading="lazy"></a>`).join("")}</div>`:""}
+    <div class="btns"><button type="button" class="go" id="revthis">Review this shop</button><a class="gm" href="${esc(gq(g.name,where))}" target="_blank" rel="noopener">Open in Google Maps ↗</a>${num(g.lat)?`<button type="button" id="onmap">Show on map</button>`:""}</div>${challengeHTML(g)}</section>
+  <section class="card"><h2>Reviews</h2><ul class="list">${g.rs.map(x=>itemHTML(x,"")).join("")}</ul></section>`;
+  $("revthis").onclick=()=>reviewGroup(g);bindChallenge(g);
+  const om=$("onmap");if(om)om.onclick=()=>{location.hash="#review";setTimeout(()=>{map.scrollIntoView({block:"center"});zoomTo(g.lat,g.lon,14)},80)};
+}
+
+// Profile
+state.myName="";
+function renderProfile(){const other=state.db&&state.viewUid&&state.viewUid!==state.me?state.viewUid:null;
+  const mine=state.rolls.filter(x=>other?x.by===other:(!state.db||(x.by&&x.by===state.me))).sort((a,b)=>(b.at||0)-(a.at||0));
+  const nm=other?(state.names[other]&&state.names[other]!=="you"?state.names[other]:"Someone"):(state.myName||"You");$("pname").textContent=nm;$("pav").textContent=(nm.trim()[0]||"?").toUpperCase();
+  $("pback").hidden=!other;$("pactc").hidden=!!other;$("prevh").textContent=other?`${nm}'s reviews`:"Your reviews";
+  $("psub").textContent=mine.length?`${mine.length} roll${mine.length===1?"":"s"} rated`:"No rolls rated yet";
+  const best=[...mine].sort((a,b)=>avg(b.scores)-avg(a.scores))[0];
+  const towns=new Set(mine.map(x=>x.sub||(typeof x.lat==="number"?townFor(x):"")).filter(Boolean));
+  const st=[[mine.length,"Rolls rated"],[mine.length?(mine.reduce((a,x)=>a+avg(x.scores),0)/mine.length).toFixed(1):"–",other?"Average score they give":"Average score you give"],[best?best.shop:"–",other?"Their top roll":"Your top roll"],[towns.size,"Towns visited"]];
+  $("pstats").innerHTML=st.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
+  renderFriendButton(other);renderFriends(!other);renderPassport(mine,other||state.me);if(!other)renderActivity();renderTaste(other);renderYear(other?null:mine);renderStorage(!other);
+  $("plist").innerHTML=mine.length?mine.map(x=>itemHTML(x,"")).join(""):other?`<li class="empty"><b>No reviews yet</b></li>`:`<li class="empty"><b>Nothing here yet</b><a href="#review">Rate your first roll</a> and it'll show up here.</li>`}
+
+// Community chat
+state.chat=[];state.chatReady=false;
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":new Date(t).toLocaleDateString()};
+function renderFeed(){if(!$("v-chat").hidden)renderCommunity();
+  const f=$("feed");if(!f)return;const atBottom=f.scrollHeight-f.scrollTop-f.clientHeight<60;
+  const items=[...state.rolls.filter(x=>num(x.at)).map(x=>({t:x.at,r:x})),...state.chat.map(m=>({t:m.at,m}))].sort((a,b)=>a.t-b.t).slice(-150);
+  if(!items.length){f.innerHTML=`<li class="empty"><b>It's quiet in here</b>${state.me?"Start the conversation, or rate a roll and it'll appear here.":"Sign in to join the chat."}</li>`;return}
+  f.innerHTML=items.map(({r,m})=>{
+    if(r){const o=cleanOrder(r.order),who=r.by?(state.names[r.by]||"Someone"):"Someone";
+      return `<li class="rv"><div class="mini">${o?rollSVG(o,110,62):""}</div><div class="t"><b>${esc(r.shop)}</b>${whoLink(r.by,who==="you"?"You":who)} rated it · ${esc(ago(r.at))}${r.notes?`<br>“${esc(r.notes)}”`:""}</div><div class="sc">${avg(r.scores).toFixed(1)}</div></li>`}
+    const me=m.by&&m.by===state.me,who=me?"You":(state.names[m.by]||"Someone");
+    const del=me||state.isOwner?` <button type="button" class="x" data-mdel="${esc(m.id)}" data-by="${esc(m.by)}">Delete</button>`:"";
+    return `<li class="bub${me?" me":""}"><div class="by">${whoLink(m.by,who)} · ${esc(ago(m.at))}${del}</div><p>${esc(m.text)}</p></li>`}).join("");
+  if(atBottom||!state.chatReady)f.scrollTop=f.scrollHeight}
+$("feed").addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-mdel]");if(!b)return;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to delete";return}
+  const id=b.dataset.mdel;try{await editDoc("chat",it=>{delete it[id];return it},b.dataset.by)}catch(err){$("cmsg").textContent="Couldn't delete that message."}});
+$("cform").addEventListener("submit",async e=>{e.preventDefault();const t=$("ctext").value.trim();if(!t)return;
+  if(!state.me){$("cmsg").innerHTML=`<button type="button" class="linkbtn" onclick="openAuth('in')">Sign in</button> to join the chat.`;return}
+  $("ctext").value="";$("cmsg").textContent="";
+  try{await editDoc("chat",it=>{it[newId()]={text:t.slice(0,500),at:Date.now()};const ks=Object.keys(it).sort((a,b)=>(it[a].at||0)-(it[b].at||0));while(ks.length>100)delete it[ks.shift()];return it})}
+  catch(err){$("ctext").value=t;$("cmsg").textContent=err&&err.code==="permission_denied"?"You can read the chat but not post here.":"Couldn't send. Try again."}});
+
+// Swipe deck
+state.votes=[];state.comments=[];state.replay=null;
+const hasPhoto=x=>typeof x.photo==="string"&&/^[0-9a-f]{32}$/.test(x.photo);
+const myVote=id=>state.votes.find(v=>v.roll===id&&v.by===state.me);
+function deck(){const all=state.rolls.filter(hasPhoto).sort((a,b)=>(b.at||0)-(a.at||0));
+  if(state.replay)return all.filter(x=>!state.replay.has(x.id));
+  return all.filter(x=>!myVote(x.id))}
+function renderSwipe(){
+  const d=deck(),el=$("deck");$("smsg").textContent="";
+  if(!state.me){el.innerHTML=`<div class="sdone"><div><b>Swiping needs you signed in</b><button type="button" class="linkbtn" onclick="openAuth('in')">Sign in</button> to swipe and comment.</div></div>`;$("sbtns").hidden=true;$("cmts").hidden=true;return}
+  if(!d.length){const any=state.rolls.some(hasPhoto);
+    el.innerHTML=`<div class="sdone"><div><b>${any?"You've seen them all":"No photo reviews yet"}</b>${any?"Check back when more rolls are posted.":"Reviews with a photo land here. Add one on the Review page."}${any?`<br><button type="button" id="again">Go through them again</button>`:""}</div></div>`;
+    $("sbtns").hidden=true;$("cmts").hidden=true;const a=$("again");if(a)a.onclick=()=>{state.replay=new Set();renderSwipe()};return}
+  const cur=d[0],nxt=d[1];
+  const card=(x,back)=>{const who=x.by?(x.by===state.me?"You":state.names[x.by]||"Someone"):"Someone";const town=townFor(x);
+    return `<div class="scard${back?" back":""}" ${back?"":`id="top" tabindex="0" aria-label="${esc(x.shop)}, ${avg(x.scores).toFixed(1)} out of 10. Use left and right arrow keys to swipe."`}><img src="${PHOTO}${x.photo}" alt="Photo of the roll from ${esc(x.shop)}">
+    <div class="stamp y">WANT</div><div class="stamp n">NAH</div>
+    <div class="cap"><b>${esc(x.shop)}</b><span>${esc([town,"by "+who].filter(Boolean).join(" · "))}</span><div class="sc">${avg(x.scores).toFixed(1)}<small>/10</small></div></div></div>`};
+  el.innerHTML=(nxt?card(nxt,true):"")+card(cur,false);
+  $("sbtns").hidden=false;
+  const o=cleanOrder(cur.order),likes=state.votes.filter(v=>v.roll===cur.id&&v.like).length;
+  $("cmts").hidden=false;
+  $("cmh").innerHTML=`Comments <span class="meta" style="font:600 14px 'DM Sans',sans-serif">· <span class="likes">${likes} would eat it</span></span>`;
+  const info=[o?orderText(o):"",cur.notes?`“${cur.notes}”`:""].filter(Boolean);
+  const cs=state.comments.filter(c=>c.roll===cur.id).sort((a,b)=>a.at-b.at);
+  $("clist").innerHTML=(info.length?`<li style="background:none;border:0;padding:0" class="sinfo">${info.map(esc).join("<br>")}</li>`:"")+
+    (cs.length?cs.map(c=>{const me=c.by&&c.by===state.me;return `<li><div class="by">${esc(me?"You":state.names[c.by]||"Someone")} · ${esc(ago(c.at))}${me||state.isOwner?` <button type="button" class="x" data-cdel="${esc(c.id)}" data-by="${esc(c.by)}">Delete</button>`:""}</div><p>${esc(c.text)}</p></li>`}).join(""):`<li class="meta" style="background:none;border:0;padding:0">No comments yet. Say something.</li>`);
+  $("cmform").dataset.roll=cur.id;
+  wireCard($("top"),cur);
+}
+let swiping=false;
+function wireCard(c,x){if(!c)return;let sx=0,sy=0,dx=0,drag=false;
+  const y=c.querySelector(".stamp.y"),n=c.querySelector(".stamp.n");
+  const show=()=>{c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;y.style.opacity=Math.max(0,Math.min(1,dx/90));n.style.opacity=Math.max(0,Math.min(1,-dx/90))};
+  c.addEventListener("pointerdown",e=>{drag=true;sx=e.clientX;sy=e.clientY;dx=0;c.classList.remove("snap");try{c.setPointerCapture(e.pointerId)}catch(_){}});
+  c.addEventListener("pointermove",e=>{if(!drag)return;dx=e.clientX-sx;if(Math.abs(e.clientY-sy)>Math.abs(dx)*1.5&&Math.abs(dx)<10)return;show()});
+  const end=()=>{if(!drag)return;drag=false;if(Math.abs(dx)>100)swipe(dx>0);else{c.classList.add("snap");dx=0;show()}};
+  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+  c.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();swipe(true)}if(e.key==="ArrowLeft"){e.preventDefault();swipe(false)}});}
+async function swipe(like){
+  const c=$("top"),x=deck()[0];if(!c||!x||swiping)return;swiping=true;
+  c.classList.add("gone");c.style.transform=`translateX(${(like?1:-1)*Math.max(innerWidth,600)}px) rotate(${like?24:-24}deg)`;c.style.opacity="0";
+  const s=c.querySelector(like?".stamp.y":".stamp.n");if(s)s.style.opacity=1;
+  if(state.replay)state.replay.add(x.id);
+  const write=editDoc("votes",it=>{it[x.id]={like,at:Date.now()};return it});
+  if(state.me){state.raw.votes[state.me]={...(state.raw.votes[state.me]||{}),[x.id]:{like,at:Date.now()}};deriveVotes()}
+  setTimeout(()=>{swiping=false;renderSwipe();const t=$("top");if(t)t.focus({preventScroll:true})},320);
+  try{await write}catch(err){$("smsg").textContent=err&&err.code==="permission_denied"?"You can look but your swipes can't be saved here.":"That swipe didn't save. It may come round again."}}
+$("byes").addEventListener("click",()=>swipe(true));$("bnope").addEventListener("click",()=>swipe(false));
+$("cmform").addEventListener("submit",async e=>{e.preventDefault();const t=$("cmtext").value.trim(),roll=e.target.dataset.roll;if(!t||!roll||!state.db)return;
+  $("cmtext").value="";try{await editDoc("comments",it=>{it[newId()]={roll,text:t.slice(0,300),at:Date.now()};const ks=Object.keys(it).sort((a,b)=>(it[a].at||0)-(it[b].at||0));while(ks.length>300)delete it[ks.shift()];return it})}
+  catch(err){$("cmtext").value=t;$("smsg").textContent=err&&err.code==="permission_denied"?"You can read comments but not post here.":"Couldn't post. Try again."}});
+$("clist").addEventListener("click",async e=>{const id=e.target.dataset&&e.target.dataset.cdel;if(!id)return;
+  if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Tap again to delete";return}
+  const by=e.target.dataset.by;try{await editDoc("comments",it=>{delete it[id];return it},by)}catch(err){$("smsg").textContent="Couldn't delete that comment."}});
+
+// Each person's posts live in one document per collection, at <collection>/<their id>.
+// The access rules let people change only their own document; the owner can tidy any.
+state.raw={rolls:{},chat:{},comments:{},votes:{},challenges:{},friends:{}};state.fr=[];state.challenges=[];state.isOwner=false;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const chains={};
+function editDoc(coll,fn,uid){uid=uid||state.me;if(!state.db||!uid)return Promise.reject({code:"no_user"});
+  const key=coll+"/"+uid;
+  const run=async()=>{const next=fn({...(state.raw[coll][uid]||{})});state.raw[coll][uid]=next;await state.db.collection(coll).doc(uid).set({items:next})};
+  const pr=(chains[key]||Promise.resolve()).then(run,run);chains[key]=pr.catch(()=>{});return pr}
+const flat=(coll,map)=>Object.entries(state.raw[coll]).flatMap(([uid,items])=>Object.entries(items).filter(([,v])=>v&&typeof v==="object").map(([id,v])=>map(id,v,uid))).filter(Boolean);
+const canRemove=x=>!state.db||(x.by&&x.by===state.me)||state.isOwner;
+function deriveVotes(){state.votes=flat("votes",(rid,v,uid)=>({roll:rid,like:!!v.like,at:v.at,by:uid}))}
+function deriveRolls(){state.rolls=flat("rolls",(id,v,uid)=>typeof v.shop==="string"?{...v,id,by:uid,scores:{...(v.scores&&typeof v.scores==="object"?v.scores:{})}}:null)}
+function listen(coll,after){state.db.collection(coll).onSnapshot(snap=>{const r={};snap.docs.forEach(d=>{const b=d.data(),it=b&&b.items;if(it&&typeof it==="object")r[d.id]=it});state.raw[coll]=r;after(snap)},err=>after(null,err))}
+
+// ---------- Regions (county of a review) ----------
+const REGION=new Map();
+function pip(x,y,rings){let c=false;for(const r of rings){for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}}return c}
+function regionAt(lat,lon){if(!IE||!IE.cpoly)return"";for(const[n,rings]of IE.cpoly)if(pip(lon,lat,rings))return n;
+  let best="",bd=1e9;for(const[n,rings]of IE.cpoly)for(const r of rings)for(const[px,py]of r){const d=(px-lon)**2+(py-lat)**2;if(d<bd){bd=d;best=n}}return bd<0.01?best:""}
+function regionOf(x){if(REGION.has(x.id))return REGION.get(x.id);let c=null;
+  if(num(x.lat)&&num(x.lon))c=[x.lat,x.lon];else{const t=findTown(String(x.sub||""));if(t)c=[t[1],t[2]]}
+  const r=c?regionAt(c[0],c[1]):"";if(IE)REGION.set(x.id,r);return r}
+function fillCounties(){if(!IE||!IE.cpoly)return;const sel=$("fcounty"),v=sel.value;
+  sel.innerHTML=`<option value="">All of Ireland</option>`+IE.cpoly.map(c=>c[0]).sort().map(n=>`<option>${esc(n)}</option>`).join("");sel.value=v}
+
+// ---------- Leaderboard filters ----------
+$("fchick").innerHTML=`<option value="">Any</option>`+OPT.chicken.map(c=>`<option>${esc(c)}</option>`).join("");
+state.f={county:"",chick:"",price:"",who:""};
+const filtersOn=()=>!!(state.f.county||state.f.chick||state.f.price||state.f.who);
+function filteredRolls(){const f=state.f;return state.rolls.filter(x=>{
+  if(f.county&&regionOf(x)!==f.county)return false;
+  if(f.chick){const o=cleanOrder(x.order);if(!o||o.chicken!==f.chick)return false}
+  if(f.price&&!(+x.price>0&&+x.price<=+f.price))return false;
+  if(f.who==="friends"&&x.by!==state.me&&!myFriendSet().has(x.by))return false;return true})}
+[["fcounty","county"],["fchick","chick"],["fprice","price"],["fwho","who"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{state.f[k]=e.target.value;render()}));
+$("fclear").addEventListener("click",()=>{state.f={county:"",chick:"",price:"",who:""};$("fcounty").value="";$("fchick").value="";$("fprice").value="";$("fwho").value="";render()});
+
+// ---------- Opening hours (simple OpenStreetMap formats only) ----------
+const DAYS=["Mo","Tu","We","Th","Fr","Sa","Su"];
+function hoursState(h){if(typeof h!=="string"||!h)return null;if(h.trim()==="24/7")return{open:true};
+  let now;try{const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Dublin",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+    const wd={Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6}[p.find(x=>x.type==="weekday").value];now={d:wd,m:(+p.find(x=>x.type==="hour").value%24)*60+ +p.find(x=>x.type==="minute").value}}catch(e){return null}
+  const sched=Array.from({length:7},()=>null);
+  const rules=h.split(/;\s*|,\s+(?=[A-Z])/);
+  for(let r of rules){r=r.trim();if(!r)continue;let days=[0,1,2,3,4,5,6],times=r;
+    const m=r.match(/^([A-Za-z,\-\s]+?)\s+([\d:,\-\s]+|off|closed)$/);
+    if(m){days=[];for(const part of m[1].split(",")){const q=part.trim();if(q==="PH")continue;const rg=q.split("-");const a=DAYS.indexOf(rg[0]),b=rg[1]?DAYS.indexOf(rg[1]):a;if(a<0||b<0)return null;for(let i=a;;i=(i+1)%7){days.push(i);if(i===b)break}}times=m[2]}
+    else if(!/^[\d:,\-\s]+$/.test(r))return null;
+    if(!days.length)continue;
+    const spans=/off|closed/.test(times)?[]:times.split(",").map(t=>{const mm=t.trim().match(/^(\d\d):(\d\d)-(\d\d):(\d\d)$/);return mm?[+mm[1]*60+ +mm[2],+mm[3]*60+ +mm[4]]:null});
+    if(spans.some(x=>!x))return null;days.forEach(d=>sched[d]=spans)}
+  const inSpan=(d,m)=>(sched[d]||[]).some(([a,b])=>b>a?m>=a&&m<b:m>=a);
+  const prev=(now.d+6)%7,wrap=(sched[prev]||[]).some(([a,b])=>b<=a&&now.m<b);
+  if(sched.every(x=>x===null))return null;
+  return{open:inSpan(now.d,now.m)||wrap}}
+
+// ---------- Progress, badges and crowns ----------
+const BRANDS=["Centra","Eurospar","Spar","Mace","Londis","Circle K","Applegreen","Maxol","Texaco","SuperValu","Tesco","Gala","Costcutter","Daybreak","Top","Dunnes","Supermac's","Spar Express"];
+const FUEL=new Set(["Circle K","Applegreen","Maxol","Texaco","Top"]);
+function brandOf(name){const n=String(name||"").toLowerCase().trim();let best="";for(const b of BRANDS){const l=b.toLowerCase();if((n===l||n.startsWith(l+" ")||n.startsWith(l+"'"))&&l.length>best.length)best=b}return best==="Spar Express"?"Spar":best}
+const townKey=x=>{const t=String(x.sub||"").trim()||(num(x.lat)?townFor(x):"");return t?[t.toLowerCase(),t]:null};
+function crownMap(all){const T=new Map();all.forEach(x=>{const k=townKey(x);if(!k||!x.by&&state.db)return;const by=x.by||"me";
+  if(!T.has(k[0]))T.set(k[0],{name:k[1],u:new Map()});const u=T.get(k[0]).u;const e=u.get(by)||{n:0,first:x.at||0};e.n++;e.first=Math.min(e.first,x.at||0);u.set(by,e)});
+  const out=new Map();T.forEach((t,k)=>{let best=null;t.u.forEach((e,by)=>{if(e.n>=2&&(!best||e.n>best.n||(e.n===best.n&&e.first<best.first)))best={by,n:e.n,first:e.first}});if(best)out.set(k,{town:t.name,...best})});return out}
+function statsOf(list,all,uid){const me=uid||state.me||"me";const cs=crownMap(all);const st={n:list.length,counties:new Set(),brands:new Map(),fuel:0,spicy:0,toasted:0,photos:0,harsh:0,perfect:0,crowns:[...cs.values()].filter(c=>c.by===me).map(c=>c.town)};
+  list.forEach(x=>{const r=regionOf(x);if(r)st.counties.add(r);const b=brandOf(x.shop);if(b)st.brands.set(b,(st.brands.get(b)||0)+1);
+    const si=x.osm?OSMIDX.get(x.osm):null;if((si!=null&&SHOPS[si][3]==="f")||(si==null&&FUEL.has(b)))st.fuel++;
+    const o=cleanOrder(x.order);if(o&&/Spicy|Cajun/.test(o.chicken))st.spicy++;if(o&&o.toasted.length)st.toasted++;
+    if(hasPhoto(x))st.photos++;const a=avg(x.scores);if(a<4)st.harsh++;if(a>=9.5)st.perfect++});
+  st.top=[...st.brands.entries()].sort((a,b)=>b[1]-a[1])[0]||null;return st}
+const BADGES=[
+  ["First Roll","Rate your first roll",s=>[s.n,1]],["Regular","Rate 10 rolls",s=>[s.n,10]],["Roll Royalty","Rate 50 rolls",s=>[s.n,50]],
+  ["County Hopper","Rolls in 5 counties",s=>[s.counties.size,5]],["Grand Tour","A roll in every county (the North counts as one)",s=>[s.counties.size,27]],
+  ["Brand Collector","Rolls from 5 different chains",s=>[s.brands.size,5]],[s=>(s.top?s.top[0]:"Chain")+" Specialist","5 rolls from the same chain",s=>[s.top?s.top[1]:0,5]],
+  ["Petrol Station Pilgrim","5 rolls from petrol stations",s=>[s.fuel,5]],["Spice Lord","10 spicy or Cajun fillets",s=>[s.spicy,10]],["Toastie","5 toasted rolls",s=>[s.toasted,5]],
+  ["Photographer","Post 10 photos",s=>[s.photos,10]],["Harsh Critic","Give a roll under 4",s=>[s.harsh,1]],["Perfect Roll","Find a roll worth 9.5 or more",s=>[s.perfect,1]],
+  ["Local Legend","Hold a town's crown",s=>[s.crowns.length,1]]];
+const badgeList=st=>BADGES.map(([nm,desc,f])=>{const[h,need]=f(st);const name=typeof nm==="function"?nm(st):nm;return{key:typeof nm==="function"?"specialist":nm,name,desc,have:Math.min(h,need),need,got:h>=need}});
+const myRolls=(all=state.rolls)=>all.filter(x=>!state.db||x.by===state.me);
+function progressNow(){const st=statsOf(myRolls(),state.rolls);return{st,got:new Set(badgeList(st).filter(b=>b.got).map(b=>b.key)),crowns:new Set(st.crowns)}}
+const nth=n=>n+(n%100>=11&&n%100<=13?"th":["th","st","nd","rd"][n%10]||"th");
+function celebrate(before,rec){const all=state.rolls.some(x=>x.id===rec.id)?state.rolls:state.rolls.concat([rec]);
+  const st=statsOf(myRolls(all),all),bl=badgeList(st),fresh=bl.filter(b=>b.got&&!before.got.has(b.key));
+  const newCounty=st.counties.size>before.st.counties.size,r=regionOf(rec),crown=st.crowns.filter(t=>!before.crowns.has(t));
+  const g=groupOf(rec.id);const el=$("celebrate");
+  el.innerHTML=`<button type="button" class="spx" id="celx" aria-label="Close">×</button><h3>Saved! ${esc(rec.shop)} gets ${avg(rec.scores).toFixed(1)}</h3>
+    <p>Your ${nth(st.n)} roll${r?` · ${newCounty?`new county: <b>${esc(r)}</b> (${nth(st.counties.size)})`:esc(r)}`:""}</p>
+    ${crown.length?`<p>👑 You now hold the crown for <b>${esc(crown.join(", "))}</b>.</p>`:""}
+    ${fresh.length?`<p>New badge${fresh.length>1?"s":""}:</p><div class="chips">${fresh.map(b=>`<span class="bchip">${esc(b.name)}</span>`).join("")}</div>`:(()=>{const nx=bl.filter(b=>!b.got).sort((a,b)=>(b.have/b.need)-(a.have/a.need))[0];return nx?`<p class="meta">Next badge: ${esc(nx.name)} (${nx.have} of ${nx.need})</p>`:""})()}
+    <div class="btns"><button type="button" class="go" data-card="${esc(rec.id)}">Make a roll card</button>${g?`<a class="gm" href="#shop-${esc(g.id)}">See the shop</a>`:""}</div>`;
+  el.hidden=false;$("celx").onclick=()=>{el.hidden=true};el.scrollIntoView({behavior:"smooth",block:"center"})}
+
+// ---------- Passport, badges and activity on the profile ----------
+function renderPassport(mine,uid){const st=statsOf(mine,state.rolls,uid);
+  $("ppsub").textContent=`${st.counties.size} of 27 counties (Northern Ireland counts as one) · ${st.brands.size} chain${st.brands.size===1?"":"s"}`;
+  if(IE&&IE.cpoly){const W=300,H=380,P=proj(W,H);
+    $("ppass").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the counties you've had a roll in">${IE.cpoly.map(([n,rings])=>`<path d="${rings.map(r=>"M"+r.map(c=>P.f(c[0],c[1]).map(v=>v.toFixed(1)).join(",")).join("L")+"Z").join("")}" fill="${st.counties.has(n)?"var(--tom)":"var(--land)"}"><title>${esc(n)}${st.counties.has(n)?": visited":""}</title></path>`).join("")}</svg>`}
+  $("pbrands").innerHTML=BRANDS.filter(b=>b!=="Spar Express").map(b=>`<span class="bchip${st.brands.has(b)?"":" off"}">${esc(b)}${st.brands.has(b)?` · ${st.brands.get(b)}`:""}</span>`).join("");
+  const bl=badgeList(st);$("pbsub").textContent=`${bl.filter(b=>b.got).length} of ${bl.length} earned`;
+  $("pbadges").innerHTML=bl.map(b=>`<div class="badge${b.got?" got":""}"><b>${b.got?"★ ":""}${esc(b.name)}</b><span>${esc(b.desc)}</span>${b.got?"":`<span>${b.have} of ${b.need}</span>`}<div class="pr"><i style="width:${b.have/b.need*100}%"></i></div></div>`).join("")}
+function activity(){if(!state.db||!state.me)return[];const mineIds=new Map(state.rolls.filter(x=>x.by===state.me).map(x=>[x.id,x]));const ev=[];
+  state.comments.forEach(c=>{const r=mineIds.get(c.roll);if(r&&c.by!==state.me)ev.push({at:c.at,by:c.by,r,t:"c",text:c.text})});
+  state.votes.forEach(v=>{const r=mineIds.get(v.roll);if(r&&v.like&&v.by!==state.me&&num(v.at))ev.push({at:v.at,by:v.by,r,t:"v"})});
+  state.fr.forEach(f=>{if(f.to===state.me&&!f.no&&relOf(f.from)==="friends"){const mine=state.fr.find(x=>x.from===state.me&&x.to===f.from);if(mine&&mine.at>f.at)ev.push({at:mine.at,by:f.from,t:"fa",r:{shop:"",id:null}})}});
+  state.fr.forEach(f=>{if(f.from!==state.me&&f.to===state.me&&!f.no&&relOf(f.from)==="friends"){const mine=state.fr.find(x=>x.from===state.me&&x.to===f.from);if(mine&&mine.at<f.at)ev.push({at:f.at,by:f.from,t:"fb",r:{shop:"",id:null}})}});
+  state.challenges.forEach(c=>{if(c.to===state.me&&c.by!==state.me)ev.push({at:c.at,by:c.by,t:"ch",c,r:{shop:c.shop,id:null}})});
+  return ev.sort((a,b)=>b.at-a.at)}
+function renderActivity(){const ev=activity().slice(0,20),since=state.prevSeen.profile||0;
+  $("pact").innerHTML=ev.length?ev.map(e=>{const who=whoLink(e.by,state.names[e.by]||"Someone"),g=e.c?{id:e.c.g}:groupOf(e.r.id),shop=`<a href="#shop-${esc(g?g.id:"")}">${esc(e.r.shop)}</a>`;
+    if(e.t==="fa")return `<li class="${e.at>since?"new":""}">You and ${who} are now friends<time>${esc(ago(e.at))}</time></li>`;
+    if(e.t==="fb")return `<li class="${e.at>since?"new":""}">${who} accepted your friend request<time>${esc(ago(e.at))}</time></li>`;
+    if(e.t==="ch")return `<li class="${e.at>since?"new":""}">${who} challenged you to a roll-off at ${shop}<time>${esc(ago(e.at))}</time></li>`;
+    return `<li class="${e.at>since?"new":""}">${e.t==="c"?`${who} commented on your ${shop} roll: “${esc(e.text)}”`:`${who} would eat your ${shop} roll`}<time>${esc(ago(e.at))}</time></li>`}).join("")
+    :`<li class="meta" style="background:none;border:0;padding:0">When people comment on your reviews or swipe right on them, it shows up here.</li>`}
+
+// ---------- "New since your last visit" counts on the tab bar ----------
+state.prevSeen={};
+const seenKey=()=>"crr_seen_"+(state.me||"local");
+function seenGet(k){try{const o=JSON.parse(localStorage.getItem(seenKey())||"{}");return num(o[k])?o[k]:null}catch(e){return null}}
+function seenSet(k,v){try{const o=JSON.parse(localStorage.getItem(seenKey())||"{}");o[k]=v;localStorage.setItem(seenKey(),JSON.stringify(o))}catch(e){}}
+function updateBadges(){if(!state.db||!state.me)return;
+  let sc=seenGet("chat"),sp=seenGet("profile");const now=Date.now();if(sc==null){seenSet("chat",now);sc=now}if(sp==null){seenSet("profile",now);sp=now}
+  const chatN=$("v-chat").hidden?state.chat.filter(m=>m.by!==state.me&&m.at>sc).length+state.rolls.filter(x=>x.by!==state.me&&(x.at||0)>sc).length+state.challenges.filter(c=>c.to===state.me&&c.at>sc).length:0;
+  const profN=$("v-profile").hidden?activity().filter(e=>e.at>sp).length+frRequests().filter(r=>r.at>sp).length:0;
+  [["tb-chat",chatN],["tb-profile",profN]].forEach(([id,n])=>{const b=$(id);b.hidden=!n;b.textContent=n>9?"9+":n;b.setAttribute("aria-label",n+" new")})}
+
+// ---------- League, crowns and Roll of the Week ----------
+function renderCommunity(){renderRolloffs();const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const month=state.rolls.filter(x=>(x.at||0)>=m0),U=new Map();
+  month.forEach(x=>{const by=x.by||"me";const u=U.get(by)||{by,n:0,c:new Set(),best:null};u.n++;const r=regionOf(x);if(r)u.c.add(r);if(!u.best||avg(x.scores)>avg(u.best.scores))u.best=x;U.set(by,u)});
+  const rows=[...U.values()].sort((a,b)=>b.n-a.n||b.c.size-a.c.size);
+  $("lgsub").textContent=now.toLocaleString("en-IE",{month:"long",year:"numeric"})+(rows.length?` · ${month.length} roll${month.length===1?"":"s"} rated so far`:"");
+  const nm=by=>by===state.me||by==="me"?"You":state.names[by]||"Someone";
+  $("lgt").innerHTML=rows.length?`<thead><tr><th></th><th>Name</th><th style="text-align:right">Rolls</th><th style="text-align:right">Counties</th><th>Best find</th></tr></thead><tbody>${rows.map((u,i)=>{const g=groupOf(u.best.id);
+    return `<tr class="${u.by===state.me?"me":""}"><td class="n">${i+1}</td><td>${u.by==="me"?esc(nm(u.by)):whoLink(u.by,nm(u.by))}</td><td class="n">${u.n}</td><td class="n">${u.c.size}</td><td><a href="#shop-${esc(g?g.id:"")}">${esc(u.best.shop)}</a> ${avg(u.best.scores).toFixed(1)}</td></tr>`}).join("")}</tbody>`
+    :`<tbody><tr><td class="meta">Nobody has rated a roll this month yet. First one in leads the league.</td></tr></tbody>`;
+  const cs=[...crownMap(state.rolls).values()].sort((a,b)=>b.n-a.n).slice(0,12);
+  $("crowns").innerHTML=cs.length?cs.map(c=>`<li><b>👑 ${esc(c.town)}</b>${c.by==="me"?esc(nm(c.by)):whoLink(c.by,nm(c.by))} · ${c.n} rolls</li>`).join(""):`<li class="meta" style="background:none;border:0;padding:0">No crowns yet. Rate 2 rolls in a town to claim it.</li>`;
+  const wk=state.rolls.filter(x=>(x.at||0)>Date.now()-7*864e5).sort((a,b)=>avg(b.scores)-avg(a.scores)||(b.at||0)-(a.at||0))[0];const el=$("rotw");
+  if(!wk){el.hidden=true;return}const o=cleanOrder(wk.order),g=groupOf(wk.id);
+  el.hidden=false;el.innerHTML=`<p class="kicker">Roll of the Week</p><div class="row"><div class="pic">${hasPhoto(wk)?`<img src="${PHOTO}${wk.photo}" alt="">`:o?rollSVG(o,140,100):""}</div>
+    <div><a class="nm" href="#shop-${esc(g?g.id:"")}">${esc(wk.shop)}</a><div class="meta">${[esc(wk.sub||""),"by "+(wk.by?whoLink(wk.by,nm(wk.by)):"You")].filter(Boolean).join(" · ")}</div>${wk.notes?`<div class="note">“${esc(wk.notes)}”</div>`:""}</div>
+    <div class="sc">${avg(wk.scores).toFixed(1)}<small>/10</small></div></div>`}
+
+// ---------- Shareable roll cards ----------
+state.dl=null;state.cardBlob=null;
+async function makeCard(x){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  try{await Promise.all([document.fonts.load('800 60px "Archivo"'),document.fonts.load('700 30px "Archivo"'),document.fonts.load('400 30px "Archivo"')])}catch(e){}
+  const D='"Archivo",system-ui,sans-serif',T='"Archivo",system-ui,sans-serif';
+  const rr=(x0,y0,w,h,r)=>{g.beginPath();g.moveTo(x0+r,y0);g.arcTo(x0+w,y0,x0+w,y0+h,r);g.arcTo(x0+w,y0+h,x0,y0+h,r);g.arcTo(x0,y0+h,x0,y0,r);g.arcTo(x0,y0,x0+w,y0,r);g.closePath()};
+  const fit=(t,max,size,font)=>{let s=size;g.font=`${font===D?800:700} ${s}px ${font}`;while(g.measureText(t).width>max&&s>24){s-=2;g.font=`${font===D?800:700} ${s}px ${font}`}return s};
+  g.fillStyle="#ffffff";g.fillRect(0,0,W,H);g.fillStyle="#9c2716";g.fillRect(0,0,W,150);
+  g.fillStyle="#ffffff";g.font=`800 60px ${D}`;g.fillText("Chicken Roll Ratings",60,98);
+  const load=src=>new Promise(r=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+  let pic=null;if(hasPhoto(x))pic=await load(PHOTO+x.photo);
+  g.save();rr(60,180,960,600,28);g.clip();g.fillStyle="#fff";g.fillRect(60,180,960,600);
+  if(pic){const k=Math.max(960/pic.width,600/pic.height),w=pic.width*k,h=pic.height*k;g.drawImage(pic,60+(960-w)/2,180+(600-h)/2,w,h)}
+  else{const o=cleanOrder(x.order)||cloneO(ORDER0);let svg=rollSVG(o,960,600,"").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" ').replace(/var\(--line\)/g,"#e7e0d8");
+    const im=await load("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg));if(im)g.drawImage(im,60,180,960,600)}
+  g.restore();
+  const score=avg(x.scores).toFixed(1);g.fillStyle="#b02e1b";g.font=`800 150px ${D}`;g.textAlign="right";g.fillText(score,1020,960);g.font=`700 34px ${T}`;g.fillStyle="#6e645c";g.fillText("out of 10",1020,1005);g.textAlign="left";
+  g.fillStyle="#191410";fit(x.shop,600,72,D);g.fillText(x.shop,60,890);
+  g.fillStyle="#6e645c";g.font=`400 34px ${T}`;g.fillText([[x.street,x.sub].filter(Boolean).join(", "),x.at?new Date(x.at).toLocaleDateString("en-IE"):""].filter(Boolean).join(" · ").slice(0,48),60,945);
+  const o=cleanOrder(x.order),sc=x.scores||{};
+  const tiles=[["SPcm²",num(sc.spcm)?String(sc.spcm):"–"],["RMT",num(sc.rmt)?String(sc.rmt):"–"],["Crunch",num(sc.crunch)?crunchWord(sc.crunch):"–"],["Chicken",o?o.chicken:"–"]];
+  tiles.forEach(([l,v],i)=>{const x0=60+i*240,y0=1050;g.fillStyle="#ffffff";rr(x0,y0,224,130,18);g.fill();g.strokeStyle="#e7e0d8";g.lineWidth=3;g.stroke();
+    g.fillStyle="#6e645c";g.font=`700 26px ${T}`;g.fillText(l,x0+20,y0+42);g.fillStyle="#b02e1b";fit(v,190,44,D);g.fillText(v,x0+20,y0+100)});
+  if(x.notes){g.fillStyle="#191410";g.font=`italic 400 34px ${T}`;let t="“"+x.notes+"”";while(g.measureText(t).width>960&&t.length>4)t=t.slice(0,-2);if(t!=="“"+x.notes+"”")t=t.slice(0,-1)+"…”";g.fillText(t,60,1240)}
+  g.fillStyle="#6e645c";g.font=`700 28px ${T}`;g.fillText(`Rated by ${state.myName||"me"} on Chicken Roll Ratings`,60,1305);
+  return await new Promise(r=>c.toBlob(r,"image/png"))}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-card]");if(!b)return;
+  const x=state.rolls.find(r=>r.id===b.dataset.card);if(!x)return;b.disabled=true;
+  try{const blob=await makeCard(x);if(!blob)throw 0;showCard(blob,("roll-card-"+x.shop).toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+".png","Your roll card")}
+  catch(err){$("msg").textContent="Couldn't make the card. Try again."}b.disabled=false});
+$("cardx").addEventListener("click",()=>{$("cardm").hidden=true});
+$("cardm").addEventListener("click",e=>{if(e.target===$("cardm"))$("cardm").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("cardm").hidden)$("cardm").hidden=true});
+$("cardsave").addEventListener("click",async()=>{if(!state.dl||!state.cardBlob)return;try{await state.dl.save({filename:state.cardName,data:state.cardBlob});$("cardmsg").textContent="Saved."}
+  catch(err){$("cardmsg").textContent=err&&err.code==="declined"?"":err&&err.code==="host_unavailable"?"This app can't save files here. Open it in a browser to save.":"Couldn't save the image."}});
+if(window.claude)window.claude.use("downloads").then(d=>{if(d){state.dl=d;$("cardsave").hidden=false}});
+
+function showCard(blob,name,title){state.cardBlob=blob;state.cardName=name;$("cardh").textContent=title;
+  const img=$("cardimg");if(img.src.startsWith("blob:"))URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(blob);img.alt=title;$("cardmsg").textContent="";$("cardm").hidden=false;$("cardx").focus()}
+const loadImg=src=>new Promise(r=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+const rollImg=(o,w,h)=>loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(rollSVG(o,w,h,"").replace("<svg ",`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `).replace(/var\(--line\)/g,"#e7e0d8")));
+const nmOf=uid=>uid===state.me?"You":(state.names[uid]&&state.names[uid]!=="you"?state.names[uid]:"Someone");
+const meanOf=a=>a.length?a.reduce((p,q)=>p+q,0)/a.length:null;
+
+// ---------- What should I get? ----------
+const orderKey=o=>[o.chicken,[...o.sauces].sort().join("+"),[...o.fills].sort().join("+"),o.toasted.length?"t":""].join("|");
+function whatToGet(g){const M=new Map();g.rs.forEach(x=>{const o=cleanOrder(x.order);if(!o)return;const k=orderKey(o);const e=M.get(k)||{o,n:0,sum:0};e.n++;e.sum+=avg(x.scores);M.set(k,e)});
+  if(!M.size)return"";const all=[...M.values()].map(e=>({...e,v:e.sum/e.n}));
+  const pop=[...all].sort((a,b)=>b.n-a.n||b.v-a.v)[0],top=[...all].sort((a,b)=>b.v-a.v||b.n-a.n)[0];
+  const card=(k,e)=>`<div class="getc"><div class="k">${k}</div><div class="fg">${rollSVG(e.o,220,90,orderText(e.o))}</div><p><b>${esc(orderText(e.o))}</b></p><p class="meta">Ordered ${e.n} time${e.n===1?"":"s"} · scores ${e.v.toFixed(1)} on average</p></div>`;
+  return `<h3 class="sh3">What should I get?</h3><div class="getgrid">${pop===top?card(all.length>1?"Most ordered and best rated":"What people order here",pop):card("Most ordered",pop)+card("Best rated",top)}</div>`}
+
+// ---------- Roll maker shout-outs ----------
+function makersHTML(g){const M=new Map();g.rs.forEach(x=>{if(typeof x.maker!=="string"||!x.maker.trim())return;const k=skey(x.maker);if(!k)return;const e=M.get(k)||{name:x.maker.trim(),n:0,sum:0};e.n++;e.sum+=avg(x.scores);M.set(k,e)});
+  if(!M.size)return"";const ms=[...M.values()].sort((a,b)=>b.sum/b.n-a.sum/a.n||b.n-a.n);
+  return `<h3 class="sh3">Roll makers</h3><ul class="makers">${ms.map(m=>`<li><b>${esc(m.name)}</b><span>${m.n} roll${m.n===1?"":"s"} · ${(m.sum/m.n).toFixed(1)}</span></li>`).join("")}</ul>`}
+
+// ---------- Roll-offs ----------
+const WEEK=7*864e5;
+function friendIds(){const fs=myFriendSet();return Object.keys(state.names).filter(id=>id!==state.me&&state.names[id]&&state.names[id]!=="you").sort((a,b)=>(fs.has(b)-fs.has(a))||nmOf(a).localeCompare(nmOf(b)))}
+function challengeHTML(g){if(!state.db||!state.me)return"";
+  if(!g.rs.some(x=>x.by===state.me))return `<div class="chal"><h3 class="sh3">Roll-off</h3><p class="meta">Rate this shop yourself, then you can challenge a friend to rate it too.</p></div>`;
+  const fs=friendIds();
+  return `<div class="chal"><h3 class="sh3">Roll-off</h3><p class="meta">Dare a friend to rate this shop within a week. Then you see both ratings side by side.</p>
+    ${fs.length?`<div class="row"><label class="sr" for="chto">Friend to challenge</label><select id="chto">${(()=>{const F=myFriendSet(),a=fs.filter(id=>F.has(id)),b=fs.filter(id=>!F.has(id)),o=id=>`<option value="${esc(id)}">${esc(nmOf(id))}</option>`;return a.length?`<optgroup label="Friends">${a.map(o).join("")}</optgroup>${b.length?`<optgroup label="Everyone else">${b.map(o).join("")}</optgroup>`:""}`:b.map(o).join("")})()}</select><button type="button" class="go" id="chgo">Challenge</button></div>`:`<p class="meta">No one else has used the app yet. Once friends join, you can challenge them here.</p>`}<p class="msg" id="chmsg" role="status">${state.chmsg&&state.chmsg.g===g.id?esc(state.chmsg.t):""}</p></div>`}
+function bindChallenge(g){const b=$("chgo");if(!b)return;const say=t=>{state.chmsg={g:g.id,t};const m=$("chmsg");if(m)m.textContent=t};b.onclick=async()=>{const to=$("chto").value;if(!to)return;
+  const open=state.challenges.find(c=>c.by===state.me&&c.to===to&&c.g===g.id&&Date.now()<c.at+WEEK&&!rollOff(c).theirs);
+  if(open){say(`You've already challenged ${nmOf(to)} here this week.`);return}
+  b.disabled=true;try{const id=newId();await editDoc("challenges",it=>{it[id]={g:g.id,shop:g.name,to,at:Date.now()};
+      const ks=Object.keys(it);if(ks.length>100)ks.sort((a,b)=>it[a].at-it[b].at).slice(0,ks.length-100).forEach(k=>delete it[k]);return it});
+    say(`Challenge sent. ${nmOf(to)} has a week to rate ${g.name}. It's on the Chat page.`)}
+  catch(err){say("Couldn't send the challenge. Try again.")}b.disabled=false}}
+function rollOff(c){const g=allGroups().find(x=>x.id===c.g);if(!g)return{g:null};
+  const mine=g.rs.filter(x=>x.by===c.by).sort((a,b)=>(b.at||0)-(a.at||0))[0]||null;
+  const theirs=g.rs.filter(x=>x.by===c.to&&(x.at||0)>=c.at&&(x.at||0)<=c.at+WEEK).sort((a,b)=>(a.at||0)-(b.at||0))[0]||null;
+  return{g,mine,theirs,expired:!theirs&&Date.now()>c.at+WEEK}}
+function renderRolloffs(){const el=$("rocard");if(!state.db){el.hidden=true;return}el.hidden=false;
+  const cs=[...state.challenges].sort((a,b)=>{const ma=a.to===state.me&&!rollOff(a).theirs&&Date.now()<a.at+WEEK,mb=b.to===state.me&&!rollOff(b).theirs&&Date.now()<b.at+WEEK;return (mb-ma)||b.at-a.at}).slice(0,12);
+  if(!cs.length){$("rolist").innerHTML=`<li class="meta" style="background:none;border:0;padding:0">No roll-offs yet. Open a shop you've rated and challenge someone.</li>`;return}
+  $("rolist").innerHTML=cs.map(c=>{const r=rollOff(c),A=whoLink(c.by,nmOf(c.by)),B=whoLink(c.to,c.to===state.me?"you":nmOf(c.to)),shop=`<a href="#shop-${esc(c.g)}">${esc(c.shop)}</a>`;
+    const left=Math.max(0,Math.ceil((c.at+WEEK-Date.now())/864e5));
+    if(r.theirs&&r.mine){const a=avg(r.mine.scores),b=avg(r.theirs.scores),gap=Math.abs(a-b);
+      const rows=CATS.filter(k=>!k[3]).map(([k,l])=>{const x=r.mine.scores&&r.mine.scores[k],y=r.theirs.scores&&r.theirs.scores[k];return num(x)&&num(y)?`<tr><td>${esc(l)}</td><td class="n">${x}</td><td class="n">${y}</td></tr>`:""}).join("");
+      return `<li><div class="st">Roll-off at ${shop} · finished</div><div class="vs"><div>${A}<b>${a.toFixed(1)}</b></div><small>${gap<0.25?"Spot on!":gap.toFixed(1)+" apart"}</small><div>${B}<b>${b.toFixed(1)}</b></div></div>
+        ${rows?`<details><summary>Compare every score</summary><table><tr><td></td><td class="n">${esc(nmOf(c.by))}</td><td class="n">${esc(nmOf(c.to))}</td></tr>${rows}</table></details>`:""}</li>`}
+    if(r.expired)return `<li><div class="st">Roll-off at ${shop} · ran out of time</div>${A} challenged ${B}, but the week ran out.</li>`;
+    if(!r.g||!r.mine)return `<li><div class="st">Roll-off at ${shop}</div>${A} challenged ${B}. ${c.by===state.me?"Rate it yourself to start it.":`Waiting for ${A}'s review.`}</li>`;
+    const toMe=c.to===state.me;
+    return `<li class="${toMe?"mine":""}"><div class="st">Roll-off at ${shop} · ${left} day${left===1?"":"s"} left</div>${A} challenged ${B} and scored it <b>${avg(r.mine.scores).toFixed(1)}</b>. ${toMe?"Your turn: rate it without peeking!":`Waiting for ${B}.`}
+      ${toMe?`<div class="btns"><button type="button" class="go" data-rate-g="${esc(c.g)}">Rate it now</button></div>`:""}${c.by===state.me?`<div class="btns"><button type="button" class="x" data-chdel="${esc(c.id)}">Cancel challenge</button></div>`:""}</li>`}).join("")}
+$("rolist").addEventListener("click",async e=>{const r=e.target.closest("[data-rate-g]");if(r){const g=allGroups().find(x=>x.id===r.dataset.rateG);if(g)reviewGroup(g);return}
+  const d=e.target.closest("[data-chdel]");if(!d)return;if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Tap again to cancel";return}
+  const id=d.dataset.chdel;try{await editDoc("challenges",it=>{delete it[id];return it})}catch(err){}});
+
+// ---------- Taste match ----------
+function tasteWith(other){const pairs=[];allGroups().forEach(g=>{const a=meanOf(g.rs.filter(x=>x.by===state.me).map(x=>avg(x.scores))),b=meanOf(g.rs.filter(x=>x.by===other).map(x=>avg(x.scores)));if(a!=null&&b!=null)pairs.push({a,b})});
+  return pairs.length?Math.max(0,Math.round(100-meanOf(pairs.map(p=>Math.abs(p.a-p.b)))*20)):null}
+function renderTaste(other){const el=$("ptaste");if(!other||!state.db){el.hidden=true;return}el.hidden=false;
+  const nm=nmOf(other),pairs=[];
+  allGroups().forEach(g=>{const a=meanOf(g.rs.filter(x=>x.by===state.me).map(x=>avg(x.scores))),b=meanOf(g.rs.filter(x=>x.by===other).map(x=>avg(x.scores)));if(a!=null&&b!=null)pairs.push({g,a,b})});
+  if(!pairs.length){el.innerHTML=`<h2>Taste match</h2><p class="meta">You and ${esc(nm)} haven't rated any of the same shops yet. Challenge them to a roll-off from a shop page.</p>`;return}
+  const md=meanOf(pairs.map(p=>Math.abs(p.a-p.b))),pct=Math.max(0,Math.round(100-md*20)),bias=meanOf(pairs.map(p=>p.b-p.a));
+  const lean=Math.abs(bias)<0.3?`You score about the same.`:`${esc(nm)} scores ${Math.abs(bias).toFixed(1)} ${bias>0?"higher":"lower"} than you on average.`;
+  el.innerHTML=`<h2>Taste match</h2><div class="taste"><div class="pct">${pct}%</div><p>You and ${esc(nm)} agree ${pct>=80?"most of the time":pct>=55?"some of the time":"less often than you'd think"}. ${lean}</p>
+    <p class="meta">Based on ${pairs.length} shop${pairs.length===1?"":"s"} you've both rated${pairs.length<3?". A few more will make it more reliable":""}.</p>
+    <ul>${pairs.sort((x,y)=>Math.abs(y.a-y.b)-Math.abs(x.a-x.b)).slice(0,8).map(p=>`<li><a href="#shop-${esc(p.g.id)}">${esc(p.g.name)}</a><span>You ${p.a.toFixed(1)} · ${esc(nm)} ${p.b.toFixed(1)}</span></li>`).join("")}</ul></div>`}
+
+// ---------- Year in Rolls ----------
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function yearStats(mine){const now=new Date(),y=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
+  const rs=mine.filter(x=>x.at&&new Date(x.at).getFullYear()===y);if(!rs.length)return{y,n:0};
+  const counties=new Set(rs.map(regionOf).filter(Boolean)),G=new Map();rs.forEach(x=>{const g=groupOf(x.id);const k=g?g.id:x.shop;const e=G.get(k)||{name:g?g.name:x.shop,town:g?g.town:x.sub,n:0};e.n++;G.set(k,e)});
+  const top=[...G.values()].sort((a,b)=>b.n-a.n)[0],best=[...rs].sort((a,b)=>avg(b.scores)-avg(a.scores))[0];
+  const spent=rs.reduce((a,x)=>a+(+x.price>0&&+x.price<100?+x.price:0),0);
+  const mc=Array(12).fill(0),sp=Array(12).fill(0);rs.forEach(x=>{const m=new Date(x.at).getMonth();mc[m]++;const o=cleanOrder(x.order);if(o&&/Spicy|Cajun/.test(o.chicken))sp[m]++});
+  const busy=mc.indexOf(Math.max(...mc)),spicy=Math.max(...sp)?sp.indexOf(Math.max(...sp)):-1;
+  const O=new Map();rs.forEach(x=>{const o=cleanOrder(x.order);if(!o)return;const k=orderKey(o);const e=O.get(k)||{o,n:0};e.n++;O.set(k,e)});const fav=[...O.values()].sort((a,b)=>b.n-a.n)[0]||null;
+  return{y,n:rs.length,counties:counties.size,shops:G.size,top,best,spent,busy,spicy,fav,avg:meanOf(rs.map(x=>avg(x.scores)))}}
+function renderYear(mine){const el=$("pyear"),m=new Date().getMonth();if(!mine||(m!==11&&m!==0)){el.hidden=true;return}el.hidden=false;const Y=yearStats(mine);
+  if(!Y.n){el.innerHTML=`<h2>Your ${Y.y} in Rolls</h2><p class="meta">Rate a roll before the year is out to get your Year in Rolls.</p>`;return}
+  const st=[[Y.counties,Y.counties===1?"county":"counties"],[Y.shops,Y.shops===1?"shop":"shops"],[Y.spent?"€"+Y.spent.toFixed(0):"–","spent on rolls"],[Y.avg.toFixed(1),"average score you gave"],[MONTHS[Y.busy],"busiest month"],[Y.spicy>=0?MONTHS[Y.spicy]:"–","spiciest month"]];
+  el.innerHTML=`<p class="kicker">Year in Rolls</p><h2>Your ${Y.y} in Rolls</h2><div class="big">${Y.n}</div><p>roll${Y.n===1?"":"s"} rated this year</p>
+    <div class="stats">${st.map(([v,l])=>`<div class="stat"><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    <p><b>Your local:</b> ${esc(Y.top.name)}${Y.top.town?", "+esc(Y.top.town):""} (${Y.top.n} roll${Y.top.n===1?"":"s"})<br><b>Best roll:</b> ${esc(Y.best.shop)}, ${avg(Y.best.scores).toFixed(1)}${Y.fav?`<br><b>Your usual:</b> ${esc(orderText(Y.fav.o))}`:""}</p>
+    <div class="btns"><button type="button" class="go" id="yircard">Make my Year in Rolls card</button></div>`;
+  $("yircard").onclick=async e=>{e.target.disabled=true;try{const b=await makeYearCard(Y);if(!b)throw 0;showCard(b,`year-in-rolls-${Y.y}.png`,`Your ${Y.y} in Rolls`)}catch(err){}e.target.disabled=false}}
+async function makeYearCard(Y){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  try{await Promise.all([document.fonts.load('800 60px "Archivo"'),document.fonts.load('700 30px "Archivo"'),document.fonts.load('400 30px "Archivo"')])}catch(e){}
+  const D='"Archivo",system-ui,sans-serif',T='"Archivo",system-ui,sans-serif';
+  const rr=(x0,y0,w,h,r)=>{g.beginPath();g.moveTo(x0+r,y0);g.arcTo(x0+w,y0,x0+w,y0+h,r);g.arcTo(x0+w,y0+h,x0,y0+h,r);g.arcTo(x0,y0+h,x0,y0,r);g.arcTo(x0,y0,x0+w,y0,r);g.closePath()};
+  const fit=(t,max,size,font,wt)=>{let s=size;do{g.font=`${wt} ${s}px ${font}`;s-=2}while(g.measureText(t).width>max&&s>20)};
+  g.fillStyle="#9c2716";g.fillRect(0,0,W,H);g.fillStyle="#ffffff";rr(40,40,W-80,H-80,40);g.fill();
+  g.fillStyle="#b02e1b";g.font=`700 34px ${T}`;g.fillText("CHICKEN ROLL RATINGS",90,130);
+  g.fillStyle="#191410";g.font=`800 84px ${D}`;g.fillText(`My ${Y.y}`,90,230);g.fillText("in Rolls",90,320);
+  if(Y.fav){const im=await rollImg(Y.fav.o,360,200);if(im)g.drawImage(im,640,130,360,200)}
+  g.fillStyle="#b02e1b";g.font=`800 230px ${D}`;g.fillText(String(Y.n),90,560);
+  g.fillStyle="#6e645c";g.font=`700 40px ${T}`;g.fillText(`roll${Y.n===1?"":"s"} rated`,90,620);
+  const tiles=[[String(Y.counties),Y.counties===1?"county":"counties"],[String(Y.shops),Y.shops===1?"shop":"shops"],[Y.spent?"€"+Y.spent.toFixed(0):"–","spent"],[Y.avg.toFixed(1),"avg score"],[MONTHS[Y.busy].slice(0,3),"busiest month"],[Y.spicy>=0?MONTHS[Y.spicy].slice(0,3):"–","spiciest"]];
+  tiles.forEach(([v,l],i)=>{const x0=90+(i%3)*305,y0=670+Math.floor(i/3)*170;g.fillStyle="#ffffff";rr(x0,y0,285,150,22);g.fill();g.strokeStyle="#e7e0d8";g.lineWidth=3;g.stroke();
+    g.fillStyle="#b02e1b";fit(v,245,64,D,800);g.fillText(v,x0+22,y0+82);g.fillStyle="#6e645c";g.font=`700 28px ${T}`;g.fillText(l,x0+22,y0+125)});
+  const line=(k,v,y)=>{g.fillStyle="#6e645c";g.font=`700 30px ${T}`;g.fillText(k,90,y);g.fillStyle="#191410";fit(v,900,40,T,700);g.fillText(v,90,y+46)};
+  line("MY LOCAL",`${Y.top.name}${Y.top.town?", "+Y.top.town:""} · ${Y.top.n} roll${Y.top.n===1?"":"s"}`,1035);
+  line("BEST ROLL",`${Y.best.shop} · ${avg(Y.best.scores).toFixed(1)}/10`,1135);
+  g.fillStyle="#6e645c";g.font=`700 28px ${T}`;g.fillText(`${state.myName||"Me"} on Chicken Roll Ratings`,90,1265);
+  return await new Promise(r=>c.toBlob(r,"image/png"))}
+
+// ---------- Storage meter (owner only) ----------
+const MB=b=>b>=1048576?(b/1048576).toFixed(b>=104857600?0:1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+state.store=null;
+async function renderStorage(own){const el=$("pstore");if(!own||!state.db||!state.isOwner||!state.assets){el.hidden=true;return}
+  el.hidden=false;
+  if(!state.store||Date.now()-state.store.t>30000){if(!state.store)el.innerHTML=`<h2>App storage</h2><p class="meta">Checking…</p>`;
+    try{const r=await state.assets.list();state.store={t:Date.now(),usage:r.usage,assets:r.assets||[]}}catch(e){el.innerHTML=`<h2>App storage</h2><p class="meta">Couldn't check storage just now.</p>`;return}}
+  const u=state.store.usage||{},used=+u.bytes||0,max=+u.maxBytes||0,files=+u.files||0,maxF=+u.maxFiles||0;
+  const pct=Math.max(max?used/max:0,maxF?files/maxF:0),cls=pct>=.9?"full":pct>=.7?"warn":"";
+  const inUse=new Set(state.rolls.map(x=>x.photo).filter(Boolean)),old=Date.now()-36e5;
+  const spare=state.store.assets.filter(a=>!inUse.has(a.id)&&Date.parse(a.createdAt)<old&&/^image\//.test(a.contentType||""));
+  const spareB=spare.reduce((a,x)=>a+(+x.sizeBytes||0),0);
+  const people=new Set(state.rolls.map(x=>x.by).filter(Boolean)).size;
+  el.innerHTML=`<h2>App storage</h2><p class="meta">Only you can see this, as the app's owner. It's the space shared by everyone's photos.</p>
+    <div class="meter" role="img" aria-label="${Math.round(pct*100)}% used"><i class="${cls}" style="width:${Math.min(100,Math.max(pct*100,1)).toFixed(1)}%"></i></div>
+    <div class="row"><span><b>${MB(used)}</b>${max?` of ${MB(max)}`:""} used by photos</span><span><b>${files}</b>${maxF?` of ${maxF}`:""} photos</span></div>
+    <p style="margin:10px 0 0">${pct>=.9?"Nearly full. New photos may stop uploading soon. Reviews without photos will still save.":pct>=.7?"Getting full. Worth clearing unused photos below.":"Plenty of room."}</p>
+    <div class="counts"><div><b>${state.rolls.length}</b>reviews</div><div><b>${state.rolls.filter(hasPhoto).length}</b>with photos</div><div><b>${people}</b>${people===1?"person":"people"} rating</div><div><b>${state.chat.length}</b>chat messages</div></div>
+    ${spare.length?`<p style="margin:14px 0 0">${spare.length} photo${spare.length===1?"":"s"} (${MB(spareB)}) ${spare.length===1?"isn't":"aren't"} used by any review, for example from a review that was removed or failed to save.</p>
+      <div class="btns"><button type="button" id="spareDel">Delete unused photos</button></div>`:""}<p class="msg" id="storemsg" role="status"></p>`;
+  const b=$("spareDel");if(b)b.onclick=async()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=`Tap again to delete ${spare.length} photo${spare.length===1?"":"s"}`;return}
+    b.disabled=true;let n=0;for(const a of spare){if(new Set(state.rolls.map(x=>x.photo)).has(a.id))continue;try{const r=await state.assets.delete(a.id);if(r&&r.deleted!==false)n++}catch(e){}}
+    state.store=null;await renderStorage(true);const m=$("storemsg");if(m)m.textContent=`Deleted ${n} unused photo${n===1?"":"s"}.`}}
+
+// ---------- Friends ----------
+// friends/<uid>.items[<otherUid>] = {at} (I want to be friends) or {at,no:true} (declined or removed)
+const frEntry=(from,to)=>state.fr.find(f=>f.from===from&&f.to===to)||null;
+function relOf(uid){if(!state.me||uid===state.me)return"self";const m=frEntry(state.me,uid),t=frEntry(uid,state.me);
+  const mOn=m&&!m.no,tOn=t&&!t.no;if(mOn&&tOn)return"friends";if(mOn)return"sent";if(tOn&&!m)return"incoming";return"none"}
+function myFriendSet(){const S=new Set();state.fr.forEach(f=>{if(f.from===state.me&&!f.no&&relOf(f.to)==="friends")S.add(f.to)});return S}
+const frRequests=()=>state.fr.filter(f=>f.to===state.me&&!f.no&&relOf(f.from)==="incoming").sort((a,b)=>b.at-a.at);
+async function frSet(uid,op){if(!state.db||!state.me||!uid||uid===state.me)return;
+  try{await editDoc("friends",it=>{if(op==="cancel")delete it[uid];else it[uid]=op==="no"?{at:Date.now(),no:true}:{at:Date.now()};
+    const ks=Object.keys(it);if(ks.length>500)ks.sort((a,b)=>it[a].at-it[b].at).slice(0,ks.length-500).forEach(k=>delete it[k]);return it})}
+  catch(e){const m=$("frmsg")||$("pfmsg");if(m)m.textContent="Couldn't update that just now. Try again."}}
+function frButtons(uid,compact){const r=relOf(uid),b=(op,t,go)=>`<button type="button" class="${go?"go":""}" data-fr="${op}" data-u="${esc(uid)}">${t}</button>`;
+  if(r==="friends")return compact?b("no","Remove"):`<span class="meta">✓ Friends</span>${b("no","Remove friend")}`;
+  if(r==="sent")return compact?b("cancel","Cancel request"):`<span class="meta">Request sent</span>${b("cancel","Cancel request")}`;
+  if(r==="incoming")return b("yes","Accept",1)+b("no","Decline");
+  return b("yes",compact?"Add":"Add friend",1)}
+function renderFriendButton(other){const el=$("pfriend");if(!other||!state.db||!state.me){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=frButtons(other,false)+`<p class="msg" id="pfmsg" role="status"></p>`;
+  if(relOf(other)==="incoming")el.insertAdjacentHTML("afterbegin",`<span class="meta">${esc(nmOf(other))} sent you a friend request.</span>`)}
+function renderFriends(own){const el=$("pfriends");if(!own||!state.db||!state.me){el.hidden=true;return}el.hidden=false;
+  const reqs=frRequests(),F=[...myFriendSet()].sort((a,b)=>nmOf(a).localeCompare(nmOf(b)));
+  const sent=state.fr.filter(f=>f.from===state.me&&!f.no&&relOf(f.to)==="sent").map(f=>f.to);
+  const others=Object.keys(state.names).filter(id=>id!==state.me&&state.names[id]&&state.names[id]!=="you"&&relOf(id)==="none"&&!frEntry(state.me,id));
+  const rollsBy=id=>state.rolls.filter(x=>x.by===id).length;
+  const row=(id,extra,cls)=>`<li class="${cls||""}"><div class="fav" aria-hidden="true">${esc((nmOf(id).trim()[0]||"?").toUpperCase())}</div><div><a href="#user-${encodeURIComponent(id)}">${esc(nmOf(id))}</a><span class="meta">${extra}</span></div><div class="acts">${frButtons(id,true)}</div></li>`;
+  const rr=id=>{const n=rollsBy(id),t=tasteWith(id);return `${n} roll${n===1?"":"s"} rated${t!=null?` · ${t}% taste match`:""}`};
+  el.innerHTML=`<h2>Friends${F.length?` <span class="meta" style="font-weight:600">${F.length}</span>`:""}</h2>
+    ${reqs.length?`<h3 class="sh3">Friend requests</h3><ul class="flist">${reqs.map(r=>row(r.from,`Sent ${esc(ago(r.at))}`,"req")).join("")}</ul>`:""}
+    ${F.length?`<h3 class="sh3">Your friends</h3><ul class="flist">${F.map(id=>row(id,rr(id))).join("")}</ul>`:`<p class="meta">No friends yet. Add people below, or from anyone's profile. Once they accept, you can see just your friends' reviews on the leaderboard.</p>`}
+    ${sent.length?`<h3 class="sh3">Waiting for them to accept</h3><ul class="flist">${sent.map(id=>row(id,rr(id))).join("")}</ul>`:""}
+    ${others.length?`<h3 class="sh3">People on the app</h3><ul class="flist">${others.sort((a,b)=>rollsBy(b)-rollsBy(a)).slice(0,12).map(id=>row(id,rr(id))).join("")}</ul>`:""}
+    <p class="msg" id="frmsg" role="status"></p>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fr]");if(!b)return;
+  const op=b.dataset.fr,uid=b.dataset.u;
+  if(op==="no"&&relOf(uid)==="friends"&&b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again to remove";return}
+  b.disabled=true;await frSet(uid,op==="yes"?"yes":op==="cancel"?"cancel":"no");
+  const m=$("frmsg")||$("pfmsg");if(m)m.textContent=op==="yes"?(relOf(uid)==="friends"?`You and ${nmOf(uid)} are now friends.`:`Friend request sent to ${nmOf(uid)}.`):op==="cancel"?"Request cancelled.":"Done."});
+
+async function names(){
+  if(!state.user)return;const ids=[...new Set(state.rolls.map(x=>x.by).concat(state.chat.map(m=>m.by),state.comments.map(c=>c.by),state.votes.map(v=>v.by),state.challenges.flatMap(c=>[c.by,c.to]),state.fr.flatMap(f=>[f.from,f.to])).filter(Boolean))];if(!ids.length)return;
+  try{const ps=await state.user.profiles(ids);ids.forEach(id=>{const p=ps&&ps[id];state.names[id]=p&&p.isMe?"you":(p&&p.name)||"Someone"});render();renderFeed();if(!$("v-profile").hidden)renderProfile();if(!$("v-shop").hidden)renderShopPage();if(!$("v-swipe").hidden&&!swiping)renderSwipe()}catch(e){}
+}
+
+async function start(){
+  route();drawRoll();
+  const db=window.claude?await window.claude.use("db"):null;
+  if(!db){loadLocal();render();renderFeed();renderProfile();return}
+  window.claude.use("assets").then(a=>{if(a){state.assets=a;$("phf").hidden=false}});
+  state.db=db;
+  const user=await window.claude.use("user");state.user=user;
+  try{state.me=user?await user.id():null}catch(e){}
+  try{const me=user?await user.me():null;state.myName=(me&&me.name)||""}catch(e){}
+  try{state.isOwner=(await user?.isOwner())??false}catch(e){}
+  listen("votes",()=>{deriveVotes();updateBadges();if(!$("v-profile").hidden)renderProfile();if(!$("v-swipe").hidden&&!swiping)renderSwipe()});
+  listen("comments",()=>{state.comments=flat("comments",(id,v,uid)=>typeof v.text==="string"&&typeof v.roll==="string"&&num(v.at)?{id,roll:v.roll,text:v.text,at:v.at,by:uid}:null);updateBadges();if(!$("v-profile").hidden)renderProfile();if(!$("v-swipe").hidden&&!swiping)renderSwipe();names()});
+  listen("friends",()=>{state.fr=flat("friends",(to,v,from)=>num(v.at)?{from,to,at:v.at,no:!!v.no}:null);
+    $("fwhol").hidden=false;updateBadges();render();if(!$("v-profile").hidden)renderProfile();names()});
+  listen("challenges",()=>{state.challenges=flat("challenges",(id,v,uid)=>typeof v.g==="string"&&typeof v.to==="string"&&num(v.at)?{id,g:v.g,shop:String(v.shop||"a shop").slice(0,60),to:v.to,at:v.at,by:uid}:null);
+    renderFeed();updateBadges();if(!$("v-profile").hidden)renderProfile();names()});
+  listen("chat",(snap,err)=>{if(err){$("feed").innerHTML=`<li class="empty"><b>Chat unavailable</b>Something went wrong loading it.</li>`;return}
+    state.chat=flat("chat",(id,v,uid)=>typeof v.text==="string"&&num(v.at)?{id,text:v.text,at:v.at,by:uid}:null).sort((a,b)=>b.at-a.at).slice(0,150);renderFeed();state.chatReady=true;names()});
+  let timer=setTimeout(()=>{if(!state.rolls.length)$("list").innerHTML=`<li class="empty"><b>Can't reach the ratings yet</b>Check your connection. They'll appear when it answers.</li>`},10000);
+  listen("rolls",(snap,err)=>{
+    if(err){clearTimeout(timer);$("list").innerHTML=`<li class="empty"><b>Ratings unavailable</b>Something went wrong loading them.</li>`;return}
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    deriveRolls();state.rollsReady=true;render();renderFeed();if(!$("v-profile").hidden)renderProfile();if(!$("v-shop").hidden)renderShopPage();if(!$("v-swipe").hidden&&!swiping)renderSwipe();names();
+  });
+}
+start();
+}
+</script>
+</body>
+</html>

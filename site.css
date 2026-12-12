@@ -1,0 +1,17 @@
+/* Styles for the website version: account button and sign-in dialog. */
+header.top .wrap{position:relative}
+.acct{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-8px 0 14px;min-height:36px}
+.acctname{color:rgba(255,255,255,.88);font-weight:600;font-size:14px;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acctbtn{min-height:36px;padding:6px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:600 14px "Archivo",system-ui,sans-serif;cursor:pointer}
+.acctbtn:hover{background:#fff;color:var(--band)}
+.acctbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.authbox{padding:22px}
+.authbox h2{margin:0 0 4px;padding-right:40px}
+.authbox .meta{margin:0 0 14px}
+.authbox .mode{margin-bottom:14px}
+.authbox form .btns{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+.authbox .x{position:absolute;top:10px;right:12px;font-size:26px;line-height:1;text-decoration:none;min-height:44px;min-width:44px;padding:0}
+.authfine{font-size:12.5px!important;margin:12px 0 0!important}
+input[type=email],input[type=password]{width:100%;font:16px "Archivo",sans-serif;padding:11px 14px;border:1px solid light-dark(#d8cfc5,#3a322c);border-radius:12px;background:var(--paper);color:var(--ink)}
+.linkbtn{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--tom);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.sdone .linkbtn{display:inline}

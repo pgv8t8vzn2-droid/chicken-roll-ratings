@@ -17,6 +17,17 @@ Rate Irish chicken fillet rolls with your friends. Build your order, score the r
 | `supabase/setup.sql` | Database setup. Run once in Supabase's SQL Editor |
 | `shops.json`, `ie.json` | Shop list and the map of Ireland (from OpenStreetMap) |
 | `vendor/` | The Supabase browser library |
+| `supabase/import-old-reviews.sql` | One-off: copies the reviews from the Claude version into the website |
+| `artifact/index.html` | The Claude artifact version (the test copy) |
+| `artifact/index-old-look.html` | The design before the premium restyle, kept as a backup |
+| `tools/build_site.py` | Turns `artifact/index.html` into the website's `index.html` |
+| `tools/fake-supabase.js` | A stand-in for Supabase used when testing in a browser |
+
+## Making changes
+
+Changes are made in `artifact/index.html` (published as the Claude artifact for testing), then
+`python3 tools/build_site.py` rebuilds the website's `index.html`. Website-only parts live in
+`backend.js` and `site.css`.
 
 ## Security
 
